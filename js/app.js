@@ -96,7 +96,7 @@
     renderPage();
   }
 
-  /* ---------- Events that belong to the whole program ---------- */
+  /* Events that belong to the whole program */
 
   window.addEventListener("hashchange", () => {
     renderPage();
