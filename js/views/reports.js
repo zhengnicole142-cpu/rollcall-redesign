@@ -20,6 +20,7 @@
   };
 
   let options = null; // the user's current choices; created on first visit
+  const TOP_COUNT = 3; // how many people the "Top volunteers" highlight lists
 
   function defaultOptions() {
     return { type: "volunteer", from: addDays(today(), -90), to: today(), category: "", sort: "high" };
@@ -73,7 +74,7 @@
     }
 
     if (options.type === "opportunity") {
-      columns = ["Opportunity", "Date", "Category", "Signed up", "Attended", "Hours"];
+      columns = ["Opportunity", "Date", "Category", "Signed up", "Fill rate", "Attended", "Hours"];
       rows = included.map((opp) => {
         const sheet = store.signupsFor(opp.id);
         const attended = sheet.filter((item) => item.status === "attended");
@@ -81,7 +82,8 @@
         return {
           label: opp.date + opp.title, // sorts by date when "Name or date order" is chosen
           value: hours,
-          cells: [opp.title, formatDate(opp.date), opp.category, `${sheet.length} of ${opp.capacity}`, attended.length, formatHours(hours)]
+          cells: [opp.title, formatDate(opp.date), opp.category, `${sheet.length} of ${opp.capacity}`,
+            `${Math.round((sheet.length / opp.capacity) * 100)}%`, attended.length, formatHours(hours)]
         };
       });
     }
@@ -123,7 +125,74 @@
       + `${plural(included.length, "opportunity", "opportunities")}`
       + `${rate === null ? "." : `, attending ${rate}% of recorded shifts.`}`;
 
-    return { columns, rows, totalHours, summary };
+    const highlights = buildHighlights(included, attendedRecords);
+    return { columns, rows, totalHours, summary, highlights };
+  }
+
+  /**
+   * Headline figures shown above every report, whatever its type:
+   *   - shift fulfillment: spots filled divided by spots needed, across the
+   *     opportunities in range (how well sign-up sheets were filled)
+   *   - top volunteers: the three people with the most verified hours
+   */
+  function buildHighlights(included, attendedRecords) {
+    const needed = included.reduce((sum, opp) => sum + opp.capacity, 0);
+    const filledSpots = included.reduce((sum, opp) => sum + Math.min(store.filled(opp.id), opp.capacity), 0);
+    const fullSheets = included.filter((opp) => store.filled(opp.id) >= opp.capacity).length;
+
+    const hoursByPerson = new Map();
+    attendedRecords.forEach(({ item }) => {
+      hoursByPerson.set(item.volunteerId, (hoursByPerson.get(item.volunteerId) || 0) + item.hours);
+    });
+    const top = [...hoursByPerson.entries()]
+      .map(([id, hours]) => ({ person: store.volunteer(id), hours }))
+      .filter(({ person }) => person)
+      .sort((a, b) => b.hours - a.hours || fullName(a.person).localeCompare(fullName(b.person)))
+      .slice(0, TOP_COUNT);
+
+    return {
+      fulfillment: needed ? Math.round((filledSpots / needed) * 100) : null,
+      filledSpots, needed, fullSheets, events: included.length, top
+    };
+  }
+
+  /** The highlights strip: fulfillment rate and top volunteers. */
+  function highlightsHTML(h) {
+    return `
+      <dl class="figures report-highlights">
+        <div><dt>Shift fulfillment rate</dt><dd>${h.fulfillment === null ? "n/a" : `${h.fulfillment}%`}</dd>
+          <span class="muted">${h.filledSpots} of ${plural(h.needed, "spot")} filled</span></div>
+        <div><dt>Sheets fully staffed</dt><dd>${h.fullSheets}</dd>
+          <span class="muted">of ${plural(h.events, "opportunity", "opportunities")}</span></div>
+        <div class="top-volunteers"><dt>Top volunteers</dt><dd>
+          ${h.top.length === 0 ? '<span class="muted">No hours recorded yet</span>' : `<ol>
+            ${h.top.map(({ person, hours }) => `<li><span>${esc(fullName(person))}</span> <strong>${formatHours(hours)} h</strong></li>`).join("")}
+          </ol>`}
+        </dd></div>
+      </dl>`;
+  }
+
+  /** A plain-text copy of the report, laid out in columns so it prints cleanly. */
+  function textSummary(report) {
+    const h = report.highlights;
+    const widths = report.columns.map((column, index) =>
+      Math.max(column.length, ...report.rows.map((row) => String(row.cells[index]).length)));
+    const line = (cells) => cells.map((cell, index) => String(cell).padEnd(widths[index])).join("  ").trimEnd();
+    return [
+      `${store.settings().orgName}: ${TYPES[options.type]}`,
+      `${formatDate(options.from)} to ${formatDate(options.to)}${options.category ? `, ${options.category}` : ""}`,
+      `Prepared ${formatDate(today())} with Rollcall`,
+      "",
+      report.summary,
+      `Shift fulfillment rate: ${h.fulfillment === null ? "n/a" : `${h.fulfillment}%`} (${h.filledSpots} of ${h.needed} spots filled; ${h.fullSheets} of ${h.events} sheets fully staffed)`,
+      `Top volunteers: ${h.top.length ? h.top.map(({ person, hours }) => `${fullName(person)} (${formatHours(hours)} h)`).join(", ") : "none yet"}`,
+      "",
+      line(report.columns),
+      widths.map((width) => "-".repeat(width)).join("  "),
+      ...report.rows.map((row) => line(row.cells)),
+      "",
+      `Total hours: ${formatHours(report.totalHours)}`
+    ].join("\n");
   }
 
   /** Draws the report area only, so the option controls keep their focus. */
@@ -152,10 +221,12 @@
       <div class="section-head">
         <h2>${esc(TYPES[options.type])}</h2>
         <div class="head-actions no-print">
-          <button type="button" class="btn btn-small" data-action="csv">Download CSV</button>
-          <button type="button" class="btn btn-small" data-action="print">Print</button>
+          <button type="button" class="btn btn-small" data-action="csv" title="Open in Excel, Google Sheets or Numbers">Download CSV</button>
+          <button type="button" class="btn btn-small" data-action="text" title="A plain-text summary that prints on any computer">Download summary (.txt)</button>
+          <button type="button" class="btn btn-small" data-action="print" title="Print, or choose Save as PDF in the print window">Print or save PDF</button>
         </div>
       </div>
+      ${highlightsHTML(report.highlights)}
       <p class="report-summary"><strong>${range}${options.category ? `, ${esc(options.category)}` : ""}.</strong> ${esc(report.summary)}</p>
       <div class="table-wrap"><table class="table report-table">
         <thead><tr>
@@ -219,6 +290,10 @@
           App.refresh();
         }
         if (button.dataset.action === "print") window.print();
+        if (button.dataset.action === "text") {
+          ui.download(`rollcall-${options.type}-summary-${options.from}-to-${options.to}.txt`, textSummary(buildReport()), "text/plain");
+          ui.toast("Summary downloaded");
+        }
         if (button.dataset.action === "csv") {
           const report = buildReport();
           ui.download(

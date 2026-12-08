@@ -12,7 +12,7 @@
   const ui = App.ui;
 
   /* The filter settings are kept here so they survive when the list redraws. */
-  const filter = { status: "all", skill: "", query: "" };
+  const filter = { status: "all", skill: "", day: "", query: "" };
 
   /** The fields shared by the Add/Edit dialog and the public application form. */
   function formFields(person) {
@@ -83,8 +83,11 @@
     const button = (action, label, extra) =>
       `<button type="button" class="btn btn-small ${extra || ""}" data-action="${action}" data-id="${person.id}">${label}</button>`;
     if (person.status === "pending") return button("approve", "Approve", "btn-primary") + button("decline", "Decline");
-    if (person.status === "active") return button("edit", "Edit") + button("deactivate", "Deactivate");
-    return button("edit", "Edit") + button("reactivate", "Reactivate");
+    const remove = `<button type="button" class="btn btn-small btn-danger" data-action="delete" data-id="${person.id}" title="Permanently delete this volunteer and their shift records">Delete</button>`;
+    if (person.status === "active") {
+      return button("edit", "Edit") + `<button type="button" class="btn btn-small" data-action="deactivate" data-id="${person.id}" title="Keep their hours on record but stop scheduling them">Deactivate</button>` + remove;
+    }
+    return button("edit", "Edit") + button("reactivate", "Reactivate") + remove;
   }
 
   /** Draws only the table, so typing in the search box keeps its focus. */
@@ -93,6 +96,7 @@
     const rows = store.volunteers()
       .filter((person) => filter.status === "all" || person.status === filter.status)
       .filter((person) => !filter.skill || person.skills.includes(filter.skill))
+      .filter((person) => !filter.day || person.availability.includes(filter.day))
       .filter((person) => !query || `${fullName(person)} ${person.email}`.toLowerCase().includes(query))
       .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName));
 
@@ -161,6 +165,21 @@
       }
     }
 
+    if (action === "delete") {
+      const shifts = store.signupsOf(id).length;
+      const confirmed = await ui.confirm({
+        title: `Delete ${fullName(person)}?`,
+        message: `Their profile${shifts ? ` and ${plural(shifts, "shift record")} (including ${formatHours(store.hoursOf(id))} logged hours)` : ""} will be removed for good. To keep their hours in reports, choose Deactivate instead. This can't be undone without a backup.`,
+        confirmLabel: "Delete volunteer",
+        danger: true
+      });
+      if (confirmed) {
+        store.removeVolunteer(id);
+        ui.toast(`${fullName(person)} deleted`);
+        App.refresh();
+      }
+    }
+
     if (action === "deactivate") {
       const confirmed = await ui.confirm({
         title: `Deactivate ${fullName(person)}?`,
@@ -183,6 +202,7 @@
     showApplications() {
       filter.status = "pending";
       filter.skill = "";
+      filter.day = "";
       filter.query = "";
     },
 
@@ -202,6 +222,7 @@
             { value: "all", label: "Everyone" }, { value: "active", label: "Active volunteers" },
             { value: "pending", label: "Applications" }, { value: "inactive", label: "Inactive volunteers" }] })}
           ${ui.select({ label: "Skill", name: "skill", value: filter.skill, prefix: "filter", placeholder: "Any skill", options: App.data.SKILLS })}
+          ${ui.select({ label: "Available on", name: "day", value: filter.day, prefix: "filter", placeholder: "Any day", options: App.data.DAYS.map((day) => ({ value: day, label: App.utils.DAY_NAMES[day] })) })}
         </form>
 
         <div id="volunteer-list"></div>`;

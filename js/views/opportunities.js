@@ -12,7 +12,7 @@
   const store = App.store;
   const ui = App.ui;
 
-  const filter = { when: "upcoming", category: "", query: "" };
+  const filter = { when: "upcoming", category: "", status: "", date: "", query: "" };
 
   /* ---------- Shared actions ---------- */
 
@@ -88,6 +88,18 @@
     return `<button type="button" class="btn btn-primary btn-small" data-action="join" data-id="${opp.id}">Sign up</button>`;
   }
 
+  /**
+   * Status filter. "open" means the sheet still has spots, "full" means every
+   * spot is taken, and "cancelled" is an opportunity the organizer called off.
+   */
+  function matchesStatus(opp) {
+    if (!filter.status) return true;
+    if (filter.status === "cancelled") return opp.status === "cancelled";
+    if (opp.status !== "open") return false;
+    const isFull = store.filled(opp.id) >= opp.capacity;
+    return filter.status === "full" ? isFull : !isFull;
+  }
+
   function renderList(root) {
     const now = today();
     const person = store.currentVolunteer();
@@ -97,10 +109,15 @@
       .filter((opp) => (filter.when === "upcoming" ? opp.date >= now : filter.when === "past" ? opp.date < now : true))
       .filter((opp) => !person || opp.status === "open")       // volunteers never see cancelled events
       .filter((opp) => !filter.category || opp.category === filter.category)
+      .filter((opp) => !filter.date || opp.date === filter.date)
+      .filter((opp) => matchesStatus(opp))
       .filter((opp) => !query || `${opp.title} ${opp.location}`.toLowerCase().includes(query))
       .sort(filter.when === "upcoming" ? store.byDateTime : (a, b) => store.byDateTime(b, a));
 
     const list = root.querySelector("#opportunity-list");
+    // A typed date that is not on the calendar gets a message instead of an empty list.
+    const dateForm = root.querySelector(".filters");
+    ui.showErrors(dateForm, filter.date && !App.validate.isRealDate(filter.date) ? { date: "Enter a real calendar date." } : {}, false);
     if (rows.length === 0) {
       list.innerHTML = ui.empty(person
         ? "No opportunities match these filters. Try a different category or time."
@@ -156,6 +173,10 @@
           ${ui.select({ label: "Show", name: "when", value: filter.when, prefix: "filter", options: [
             { value: "upcoming", label: "Upcoming" }, { value: "past", label: "Past" }, { value: "all", label: "All dates" }] })}
           ${ui.select({ label: "Category", name: "category", value: filter.category, prefix: "filter", placeholder: "Any category", options: App.data.CATEGORIES })}
+          ${ui.select({ label: "Status", name: "status", value: filter.status, prefix: "filter", placeholder: "Any status", options: [
+            { value: "open", label: "Has open spots" }, { value: "full", label: "Full" },
+            ...(person ? [] : [{ value: "cancelled", label: "Cancelled" }])] })}
+          ${ui.field({ label: "On date", name: "date", type: "date", value: filter.date, prefix: "filter" })}
         </form>
 
         <div id="opportunity-list"></div>`;
@@ -197,7 +218,7 @@
     let buttons = "";
     if (isOrganizer) {
       if (happened) {
-        buttons += `<button type="button" class="btn btn-small" data-action="record" data-id="${item.id}">${item.status === "scheduled" ? "Record attendance" : "Change"}</button>`;
+        buttons += `<button type="button" class="btn btn-small" data-action="record" data-id="${item.id}" title="Log whether they came and verify the hours they served">${item.status === "scheduled" ? "Record attendance" : "Change"}</button>`;
       }
       if (item.status === "scheduled") {
         buttons += `<button type="button" class="btn btn-small" data-action="remove" data-id="${item.id}">Remove</button>`;
@@ -328,7 +349,7 @@
           ${Array.from({ length: openSpots }, () => '<li class="open-line"><span>Open spot</span></li>').join("")}
         </ol>
         ${!viewer && opp.date <= now && unrecorded.length > 0 ? `
-          <p class="no-print"><button type="button" class="btn" data-action="record-all">Mark everyone attended (${formatHours(shiftHours(opp))} h each)</button>
+          <p class="no-print"><button type="button" class="btn" data-action="record-all" title="Verify the full shift length for everyone not yet recorded">Mark everyone attended (${formatHours(shiftHours(opp))} h each)</button>
           <span class="muted">Records the full shift for the ${plural(unrecorded.length, "person", "people")} not yet recorded.</span></p>` : ""}
       </section>
 

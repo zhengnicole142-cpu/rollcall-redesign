@@ -22,10 +22,10 @@ That is all. There is nothing to install, no server and no internet connection n
 | Need in the topic | Where it lives in Rollcall |
 |---|---|
 | Recruit volunteers | **Application form** collects details, skills and available days. Organizers approve or decline each application on **Volunteers**. |
-| Organize and manage volunteers | **Volunteers** searches and filters by name, status and skill. Add, edit, deactivate, reactivate, and open anyone's history. |
-| Manage service opportunities | **Opportunities** creates, edits, cancels and reopens activities with date, time, place, capacity and a preferred skill. |
+| Organize and manage volunteers | **Volunteers** searches and filters by name, status, skill and available day. Add, edit, deactivate, reactivate, delete, and open anyone's history with total hours. |
+| Manage service opportunities | **Opportunities** creates, edits, cancels and reopens activities with date, time, place, capacity and a preferred skill. Search by title or place, and filter by upcoming/past, category, status (open spots, full, cancelled) and exact date. |
 | Coordinate schedules and participation | Each opportunity has a **sign-up sheet** that enforces capacity and blocks double-booking. **Schedule** shows every week. |
-| Maintain records and monitor participation | Attendance and hours are recorded on the sign-up sheet. **Reports** totals them four ways. |
+| Maintain records and monitor participation | The organizer logs and verifies attendance and hours on each sign-up sheet; each volunteer's total updates automatically. **Reports** totals them four ways, with shift fulfillment rates and top volunteers. |
 | Support volunteers and leaders | The **start screen** asks who is using the program. Organizers and volunteers each get their own menu, home page and help. |
 
 ### Intelligent features
@@ -46,7 +46,11 @@ Errors appear beside the field, in words, and the cursor moves to the first prob
 
 ### Reports
 
-Choose **what** to report (hours by volunteer, participation by opportunity, hours by category, hours by month), a **date range**, a **category** and a **sort order**. The table and bars update immediately. Download any report as CSV or print it. Volunteers can download their own service hours.
+Choose **what** to report (hours by volunteer, participation by opportunity, hours by category, hours by month), a **date range**, a **category** and a **sort order**. The table and bars update immediately.
+
+Every report opens with three highlights: the **shift fulfillment rate** (spots filled out of spots needed), how many sheets were **fully staffed**, and the **top three volunteers** by verified hours. Participation by opportunity also shows each event's fill rate.
+
+Export any report three ways: **Download CSV** (for spreadsheets), **Download summary (.txt)** (a plain-text summary laid out in columns, which prints on any computer), or **Print or save PDF**. Volunteers can download their own service hours.
 
 ## How the code is organized
 
@@ -116,6 +120,30 @@ Toasts use CSS transitions instead of keyframe animations because a transition c
 - Text colors meet WCAG AA contrast. A Larger text setting is in Settings. Base text is 17px.
 - Layout adapts to narrow screens. Reports, schedules and sign-up sheets have print styles.
 - User-entered text is escaped before display, and CSV exports neutralize spreadsheet formulas.
+
+## How Rollcall meets the FBLA judging criteria
+
+| Rubric area | Where to look |
+|---|---|
+| Addresses the topic | Every part of the topic maps to a page (see **What it does**). Volunteers, shifts, hours and reports are all linked through one data model. |
+| Data handling and storage | One JSON object in `localStorage` (`js/store.js`), checked before it is trusted, with backup, restore and reset in **Settings**. No server or internet needed. |
+| Input validation | `js/validate.js`: format checks and meaning checks on every form, with plain-language messages beside each field. |
+| Intelligent features | Smart matching (`js/matching.js`) and the Ask Rollcall assistant (`js/assistant.js`). |
+| Reports and output | Four customizable reports with highlights, exported as CSV, text summary or PDF (`js/views/reports.js`). |
+| User experience | Top menu, illustrated page banners, hints under fields, hover tooltips on key buttons, confirmations before anything is deleted, toasts after every save, a Help page, and larger-text and keyboard support. |
+| Code quality | One job per file, one shared `App` object, comments that explain why, `const` by default, no global variables. |
+| Demo readiness | Sample data loads on first run. **Settings > Reload sample data** restores it at any time, and **Erase all records** starts empty. |
+
+### Suggested demo path for judges
+
+1. Start screen: choose **I'm an organizer**.
+2. **Dashboard**: review the counts and the Needs attention list.
+3. **Volunteers**: filter by skill and by **Available on Saturday**; open a history; try adding someone with a bad email to see validation.
+4. **Opportunities**: filter by **Status: Has open spots**; open one, add a suggested volunteer, then try adding someone already booked that day (double-booking is blocked).
+5. Open a past opportunity and **Record attendance** to log and verify hours; the volunteer's total updates on Volunteers.
+6. **Reports**: read the highlights, switch report types, then download the CSV and text summary or print.
+7. **Help**: ask "Who is available on Saturday?"
+8. **Switch user** and sign in as a volunteer to see their home page and suggestions.
 
 ## Known limits
 

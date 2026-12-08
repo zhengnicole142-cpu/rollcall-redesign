@@ -214,6 +214,15 @@ main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1re
 .figures dt { color: var(--ink-soft); font-size: 0.95rem; }
 .figures dd { margin: 0; font-size: 2.6rem; font-weight: 800; line-height: 1.15; color: var(--navy); font-variant-numeric: tabular-nums; }
 
+/* Report highlights: same cards as the dashboard figures, three across. */
+.report-highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1rem; }
+.report-highlights > div { justify-content: flex-start; gap: 0.2rem; }
+.report-highlights .muted { font-size: 0.9rem; }
+.top-volunteers dd { font-size: 1rem; font-weight: 400; line-height: 1.4; }
+.top-volunteers ol { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+.top-volunteers li { display: list-item; }
+.top-volunteers li strong { color: var(--leaf-dark); }
+
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem 1.5rem; margin: 0 0 1rem; }
 .facts dt { color: var(--ink-soft); font-size: 0.9rem; }
 .facts dd { margin: 0; font-weight: 600; }
@@ -615,6 +624,7 @@ body.is-public main { max-width: none; padding: 0; }
   .hero-sheet { transform: rotate(1.5deg); }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
   .field-row, .field-row.three { grid-template-columns: 1fr; }
+  .report-highlights { grid-template-columns: 1fr; }
   .agenda li, .attention li { flex-wrap: wrap; }
   .agenda-date { flex-basis: 100%; }
 
