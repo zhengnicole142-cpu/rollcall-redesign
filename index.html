@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rollcall</title>
+  <meta name="theme-color" content="#0c3f92">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <p class="brand">
+          <span class="brand-name">Rollcall</span>
+          <span class="brand-org" id="org-name"></span>
+        </p>
+
+        <nav aria-label="Main menu">
+          <ul id="nav-list"></ul>
+        </nav>
+
+        <p class="whoami">
+          <span id="who-name"></span>
+          <a href="#welcome">Switch user</a>
+        </p>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <p id="storage-warning" class="banner" role="alert" hidden>
+        This browser is not saving data, so changes will be lost when Rollcall closes.
+        Leave private browsing, or download a backup from Settings before you close.
+      </p>
+      <div id="view"></div>
+    </main>
+  </div>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="banner">Rollcall needs JavaScript. Turn it on in your browser settings, then reload this page.</p>
+  </noscript>
+
+  <!-- Scripts load in order: helpers, data, logic, interface pieces, pages, then app.js starts the program. -->
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/validate.js"></script>
+  <script src="js/matching.js"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/views/welcome.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/volunteers.js"></script>
+  <script src="js/views/apply.js"></script>
+  <script src="js/views/opportunities.js"></script>
+  <script src="js/views/schedule.js"></script>
+  <script src="js/views/reports.js"></script>
+  <script src="js/views/help.js"></script>
+  <script src="js/views/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

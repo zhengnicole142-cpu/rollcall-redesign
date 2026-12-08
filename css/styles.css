@@ -1,0 +1,647 @@
+/*
+ * styles.css
+ * The whole visual design. The palette comes from flat ocean and Earth Day
+ * illustrations: deep sea blues, sky, and leaf greens. Each color has one job:
+ *
+ *   ocean blue  #1550B8  links, primary buttons, the current page marker
+ *   deep sea    #0C3F92  page banners, the start screen, headings on light art
+ *   sky         #3E9EE6  accents: progress meters, rules, the sign-up sheet margin
+ *   leaf        #2AA883  "done" and "go": full sheets, attention tabs, counts
+ *   seafoam     #C6F1E1  highlighter: reasons a match fits, open spots
+ *   mist        #F4F9FD  the page behind the white cards
+ *
+ * Red is used only for errors and destructive actions, so it always means "stop".
+ * Illustrations live in img/ and are original drawings made for Rollcall.
+ *
+ * Motion follows four rules:
+ *   1. Animate only with a reason: feedback (a button press), or to stop
+ *      something popping in from nowhere (dialogs, toasts).
+ *   2. Keep it fast: everything finishes in 300ms or less.
+ *   3. Don't animate what people see all day: hovers and page changes are instant.
+ *   4. Honor the computer's "reduce motion" setting (section 16).
+ *
+ * Sections: 1 tokens, 2 base, 3 layout, 4 menu, 5 page parts, 6 buttons,
+ * 7 forms, 8 tables, 9 sign-up sheet, 10 lists, 11 dialogs and toasts,
+ * 12 help page, 13 start screen and public pages, 14 small screens, 15 print,
+ * 16 reduced motion.
+ */
+
+/* ---------- 1. Design tokens (colors, type, spacing used everywhere) ---------- */
+:root {
+  /* The palette */
+  --brand: #1550b8;       /* ocean blue: 7.0:1 on white, safe for text and buttons */
+  --brand-dark: #0c3f92;  /* deep sea: hover state, banners */
+  --navy: #0a2a63;        /* darkest water: text on light illustrations */
+  --accent: #3e9ee6;      /* sky: decoration only, never text */
+  --leaf: #2aa883;        /* leaf green: decoration and fills */
+  --leaf-dark: #11704f;   /* leaf green for text: 6.0:1 on white */
+  --leaf-light: #5ad6ae;  /* bright leaf: buttons on deep blue (navy text on it) */
+  --soft: #e3f1fb;        /* pale sky: table headings, soft fills */
+  --highlight: #c6f1e1;   /* seafoam highlighter: dark text on it is 14:1 */
+  --secondary: #7d9ccc;   /* quiet borders and input outlines */
+  --ink: #0b1b36;         /* body text, nearly black with a touch of sea */
+  --paper: #ffffff;
+
+  /* Colors derived from the palette */
+  --page: #f4f9fd;        /* mist: the background behind the cards */
+  --ink-soft: #46536a;    /* secondary text: 7.6:1 on white */
+  --rule: #d9e5f2;        /* hairlines between rows */
+  --control: #5b7bb5;     /* input outlines: 4.3:1 on white, above the 3:1 needed for controls */
+  --danger: #b3261e;      /* errors and destructive actions only */
+  --danger-bg: #fbe7e5;
+
+  --font: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Motion. A strong ease-out starts fast, so things feel like they answer at once. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);  /* bottom sheets on phones */
+
+  --radius: 10px;         /* inputs */
+  --panel-radius: 16px;   /* white cards */
+  --shadow: 0 1px 2px rgba(10, 42, 99, 0.06), 0 6px 20px rgba(10, 42, 99, 0.07);
+  font-size: 106.25%;     /* 17px base: judges read this from across a table */
+}
+
+html.large-text { font-size: 125%; }
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.015em; color: var(--navy); }
+h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.025em; }
+h2 { font-size: 1.4rem; font-weight: 800; margin: 3rem 0 0.9rem; }
+h3 { font-size: 1.05rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
+p { margin: 0 0 0.75rem; max-width: 70ch; }
+ul, ol { margin: 0 0 0.75rem; }
+img { max-width: 100%; height: auto; }
+
+a { color: var(--brand); text-underline-offset: 0.15em; }
+a:hover { color: var(--brand-dark); }
+
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+main:focus { outline: none; }
+
+.muted { color: var(--ink-soft); }
+.block { display: block; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Small capitals above a heading, as on the illustrated banners. */
+.eyebrow {
+  margin: 0 0 0.4rem; font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--leaf-dark);
+}
+.eyebrow-light { color: #b8f5e0; }
+
+.skip-link {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 30;
+  background: var(--ink); color: var(--paper); padding: 0.5rem 0.9rem; border-radius: var(--radius);
+}
+.skip-link:focus { top: 0.5rem; color: var(--paper); }
+
+/* ---------- 3. Layout: menu across the top, page below ---------- */
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+.site-header {
+  position: sticky; top: 0; z-index: 15;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 2px 12px rgba(10, 42, 99, 0.05);
+}
+.site-header-inner {
+  max-width: 80rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.5rem);
+  display: flex; align-items: center; gap: 1.5rem; min-height: 4.5rem;
+}
+
+main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1rem, 3vw, 2.5rem) 5rem; flex: 1; }
+
+.banner {
+  background: var(--danger-bg); border-left: 4px solid var(--danger); border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.75rem 1rem; max-width: none; font-weight: 600;
+}
+
+/* ---------- 4. Menu ---------- */
+.brand { margin: 0; display: flex; flex-direction: column; flex: 0 0 auto; }
+.brand-name { display: flex; align-items: center; gap: 0.55rem; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+/* The mark: a tick over a wave. */
+.brand-name::before {
+  content: ""; width: 2rem; height: 2rem; flex: 0 0 auto;
+  background: url("../img/logo.svg") center / contain no-repeat;
+}
+.brand-org { display: block; color: var(--ink-soft); font-size: 0.8rem; margin: 0.05rem 0 0 2.55rem; max-width: 14rem; line-height: 1.25; }
+
+.site-header nav { flex: 1 1 auto; min-width: 0; }
+
+.whoami { margin: 0; flex: 0 0 auto; display: flex; align-items: center; gap: 0.75rem; font-weight: 600; font-size: 0.95rem; color: var(--navy); max-width: none; }
+.whoami a {
+  font-weight: 700; font-size: 0.9rem; text-decoration: none; white-space: nowrap;
+  border: 1.5px solid var(--brand); border-radius: 2rem; padding: 0.35rem 0.9rem;
+}
+.whoami a:hover { background: var(--brand); color: #fff; }
+
+#nav-list { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 0.15rem; }
+#nav-list a {
+  position: relative; display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.55rem 0.7rem; border-radius: 0.6rem; white-space: nowrap;
+  color: var(--navy); text-decoration: none; font-weight: 600; font-size: 0.97rem;
+}
+#nav-list a:hover { background: var(--soft); color: var(--navy); }
+/* Current page: blue text with a leaf-green bar beneath. */
+#nav-list a[aria-current="page"] { color: var(--brand); font-weight: 800; }
+#nav-list a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 0.7rem; right: 0.7rem; bottom: -0.55rem;
+  height: 4px; border-radius: 4px 4px 0 0; background: var(--leaf);
+}
+.count {
+  background: var(--leaf-light); color: var(--navy); border-radius: 1rem;
+  font-size: 0.78rem; font-weight: 800; min-width: 1.4rem; padding: 0.05rem 0.4rem; text-align: center;
+}
+
+/* ---------- 5. Page parts ---------- */
+/* Every page opens with an illustrated banner: deep sea, rings and the Earth with a sprout. */
+.page-head {
+  position: relative; overflow: hidden;
+  margin-bottom: 2.25rem; padding: 2.25rem clamp(1.5rem, 4vw, 3rem) 2.4rem;
+  min-height: 10.5rem; border-radius: 22px;
+  background:
+    url("../img/earth-banner.svg") right center / auto 100% no-repeat,
+    linear-gradient(115deg, #0a2f6e 0%, #0c3f92 45%, #1550b8 100%);
+  color: #fff;
+}
+.page-head h1 { color: #fff; max-width: 22ch; }
+.page-head .lede { color: #d4e8ff; max-width: 52ch; }
+.page-head a { color: #fff; }
+.page-head :focus-visible { outline-color: #fff; }
+.page-head .btn { border-color: #fff; }
+.page-head .btn-primary { background: var(--leaf-light); border-color: var(--leaf-light); color: var(--navy); }
+.page-head .btn-primary:hover { background: #fff; border-color: #fff; color: var(--navy); }
+.page-head .head-actions, .page-head.with-action > .btn { position: relative; z-index: 1; }
+.page-head.with-action, .section-head {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap;
+}
+.page-head.with-action { align-items: center; }
+.section-head { margin: 3rem 0 0.9rem; }
+.section-head h2 { margin: 0; }
+.section-head p { margin: 0; }
+.lede { font-size: 1.1rem; color: var(--ink-soft); margin: 0.35rem 0 0; }
+.head-actions, .button-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.sheet { background: var(--paper); border-radius: var(--panel-radius); padding: 1.75rem; box-shadow: var(--shadow); }
+.sheet > h2:first-child { margin-top: 0; }
+
+/* Headline numbers on the dashboard, set as one ruled strip. */
+.figures {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0;
+}
+.figures > div {
+  display: flex; flex-direction: column; justify-content: space-between;  /* numbers line up even when a label wraps */
+  padding: 1.1rem 1.35rem 1.2rem; background: var(--paper);
+  border-radius: var(--panel-radius); box-shadow: var(--shadow);
+  border-top: 5px solid var(--accent);
+}
+.figures > div:nth-child(2) { border-top-color: var(--leaf); }
+.figures > div:nth-child(3) { border-top-color: var(--brand); }
+.figures > div:nth-child(4) { border-top-color: var(--leaf-light); }
+.figures dt { color: var(--ink-soft); font-size: 0.95rem; }
+.figures dd { margin: 0; font-size: 2.6rem; font-weight: 800; line-height: 1.15; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem 1.5rem; margin: 0 0 1rem; }
+.facts dt { color: var(--ink-soft); font-size: 0.9rem; }
+.facts dd { margin: 0; font-weight: 600; }
+.description { font-size: 1.05rem; }
+
+.empty {
+  background: var(--paper); border: 1.5px dashed var(--secondary); border-radius: var(--panel-radius);
+  padding: 1.1rem 1.25rem; color: var(--ink-soft); max-width: none;
+}
+
+/* Highlighter stroke for anything the user should notice. */
+.flag {
+  background: linear-gradient(transparent 10%, var(--highlight) 10% 90%, transparent 90%);
+  padding: 0 0.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.reasons { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; font-size: 0.92rem; }
+
+.badge {
+  display: inline-block; font-size: 0.85rem; font-weight: 600; line-height: 1.3;
+  padding: 0.1rem 0.5rem; border: 1px solid currentColor; border-radius: 1rem; white-space: nowrap;
+  color: var(--ink-soft); background: var(--paper);
+}
+.badge-active, .badge-attended, .badge-open { color: var(--leaf-dark); background: #e2f7ee; border-color: var(--leaf); }
+.badge-pending { color: var(--navy); background: #dcecff; border-color: var(--brand); }
+.badge-scheduled { color: var(--brand); }
+.badge-no-show, .badge-cancelled { color: var(--danger); background: var(--danger-bg); }
+
+.meter { display: inline-flex; flex-direction: column; gap: 0.2rem; min-width: 8.5rem; }
+.meter-track { display: block; height: 0.55rem; background: var(--rule); border-radius: 1rem; overflow: hidden; }
+.meter-fill { display: block; height: 100%; border-radius: 1rem; background: var(--accent); }  /* sky while filling */
+.meter-fill.is-full { background: var(--leaf); }                                         /* leaf green once full */
+.meter-text { font-size: 0.9rem; color: var(--ink-soft); }
+
+/* ---------- 6. Buttons ---------- */
+.btn {
+  display: inline-block; font: inherit; font-weight: 600; line-height: 1.3;
+  padding: 0.55rem 1.15rem; border: 1.5px solid var(--brand); border-radius: 2rem;
+  background: var(--paper); color: var(--brand); cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: var(--soft); color: var(--brand-dark); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-small { padding: 0.3rem 0.8rem; font-size: 0.9rem; white-space: nowrap; }
+
+/* Press feedback: buttons sink to 97% while held. Colors change instantly on
+   hover (no transition), because hovers happen hundreds of times a session. */
+.btn, .btn-pill, .chip { transition: transform 160ms var(--ease-out); }
+.btn:active, .btn-pill:active, .chip:active { transform: scale(0.97); }
+
+.link-button {
+  font: inherit; font-weight: 700; color: var(--brand); background: none; border: none; padding: 0;
+  text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; text-align: left;
+}
+.file-button:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- 7. Forms ---------- */
+.field { margin: 0 0 1rem; min-width: 0; border: none; padding: 0; }
+.field label, .field legend { display: block; font-weight: 600; margin-bottom: 0.25rem; padding: 0; }
+.optional { font-weight: 400; color: var(--ink-soft); }
+.hint { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 0.3rem; }
+
+input[type="text"], input[type="email"], input[type="tel"], input[type="search"],
+input[type="date"], input[type="time"], select, textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--paper);
+  padding: 0.5rem 0.6rem; border: 1.5px solid var(--control); border-radius: var(--radius);
+}
+input, select { min-height: 2.7rem; }   /* date, text and dropdown controls line up */
+textarea { resize: vertical; }
+[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
+
+.error { color: var(--danger); font-weight: 600; font-size: 0.95rem; margin: 0.3rem 0 0; }
+.error:empty { display: none; }
+.form-summary {
+  background: var(--danger-bg); border-left: 4px solid var(--danger);
+  padding: 0.6rem 0.9rem; font-weight: 600; max-width: none;
+}
+
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.field-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.checks { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+.check, .field label.check { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 400; margin: 0; cursor: pointer; }
+.check input { width: 1.15rem; height: 1.15rem; min-height: 0; accent-color: var(--brand); margin: 0; }
+
+.filters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem 1rem;
+  align-items: end; margin-bottom: 1.25rem;
+}
+.filters .field { margin: 0; }
+
+.inline-form { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; }
+.inline-form .field { margin: 0; flex: 1 1 16rem; max-width: 26rem; }
+.inline-form .field.grow { max-width: none; }
+.form-page { max-width: 46rem; }
+
+/* ---------- 8. Tables ---------- */
+.table-wrap { overflow-x: auto; background: var(--paper); border-radius: var(--panel-radius); box-shadow: var(--shadow); }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; vertical-align: top; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--rule); }
+.table thead th { background: var(--soft); color: var(--navy); border-bottom: 2px solid var(--brand); font-size: 0.95rem; white-space: nowrap; }
+.table tbody th { font-weight: 700; }
+.table tbody tr:last-child > * { border-bottom: none; }
+.table tfoot > tr > * { border-top: 2px solid var(--brand); border-bottom: none; font-weight: 700; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table th .muted { font-weight: 400; font-size: 0.92rem; }
+.nowrap { white-space: nowrap; }
+.actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+td.actions { display: table-cell; white-space: nowrap; }
+td.actions .btn + .btn { margin-left: 0.3rem; }
+
+.bar-cell { width: 24%; vertical-align: middle; }
+.bar { display: block; height: 0.9rem; min-width: 2px; border-radius: 0 1rem 1rem 0; background: linear-gradient(90deg, var(--brand), var(--accent)); }
+.report-summary { background: var(--paper); border-left: 5px solid var(--leaf); border-radius: 0 var(--panel-radius) var(--panel-radius) 0; box-shadow: var(--shadow); padding: 0.9rem 1.25rem; max-width: none; }
+
+/* ---------- 9. The sign-up sheet: numbered lines, a sky-blue margin, names in ocean blue ---------- */
+.signup-sheet {
+  list-style: none; margin: 0 0 1rem; padding: 0; counter-reset: line;
+  background: var(--paper); border-radius: var(--panel-radius); overflow: hidden; position: relative; box-shadow: var(--shadow);
+}
+.signup-sheet::before {            /* the margin rule down the left */
+  content: ""; position: absolute; left: 3.25rem; top: 0; bottom: 0; width: 3px;
+  background: var(--accent);
+}
+.signup-sheet li {
+  counter-increment: line; position: relative;
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  min-height: 3.1rem; padding: 0.45rem 1rem 0.45rem 4.25rem;
+  border-bottom: 1px solid #c4d6ec;  /* ruled line: pale sky */
+}
+.signup-sheet li:last-child { border-bottom: none; }
+.signup-sheet li::before {
+  content: counter(line); position: absolute; left: 0; width: 3.25rem; text-align: center;
+  color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.signed-name { color: var(--brand); font-weight: 700; font-size: 1.08rem; }
+.signup-sheet .actions { margin-left: auto; }
+.open-line { color: var(--ink-soft); font-style: italic; }
+
+/* ---------- 10. Lists ---------- */
+.agenda, .attention { list-style: none; margin: 0 0 0.75rem; padding: 0; background: var(--paper); border-radius: var(--panel-radius); overflow: hidden; box-shadow: var(--shadow); }
+.agenda li, .attention li {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--rule);
+}
+.agenda li:last-child, .attention li:last-child { border-bottom: none; }
+.attention li { justify-content: space-between; border-left: 6px solid var(--leaf); }  /* a green tab marks each item */
+.agenda-date { flex: 0 0 9.5rem; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.agenda-main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.agenda-main a { font-weight: 700; }
+.steps li { margin-bottom: 0.5rem; max-width: 70ch; }
+
+/* ---------- 11. Dialogs and toast messages ---------- */
+.dialog {
+  border: none; border-radius: 18px; padding: 0; color: var(--ink);
+  width: min(42rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem);
+  box-shadow: 0 1.5rem 4rem rgba(10, 27, 66, 0.4);
+  border-top: 6px solid var(--accent);
+  background: var(--paper);
+}
+.dialog::backdrop { background: rgba(8, 32, 78, 0.6); }
+.dialog form { padding: 1.5rem 1.75rem; }
+.dialog h2 { margin: 0 0 1rem; font-size: 1.4rem; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+
+/* Dialogs grow in from 96%, never from nothing, and leave faster than they arrive.
+   ui.js adds these classes only for mouse and touch, never for the keyboard. */
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes dialog-out { to { opacity: 0; transform: scale(0.96); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+.dialog.animate-in { animation: dialog-in 200ms var(--ease-out); }
+.dialog.animate-in::backdrop { animation: fade-in 200ms var(--ease-out); }
+.dialog.animate-out { animation: dialog-out 150ms var(--ease-out) forwards; }
+.dialog.animate-out::backdrop { animation: fade-out 150ms var(--ease-out) forwards; }
+
+/* Toasts: a stack at the bottom center. ui.js sets --y (lift) and --scale
+   (size) on each one; --swipe follows the pointer while it is dragged. */
+.toast-region {
+  position: fixed; left: 50%; bottom: 1.5rem; z-index: 20;
+  width: min(23rem, calc(100vw - 2rem)); transform: translateX(-50%);
+}
+.toast {
+  --y: 0px; --scale: 1; --swipe: 0px;
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 0.7rem;
+  margin: 0; padding: 0.85rem 1rem; overflow: hidden;
+  background: var(--paper); color: var(--ink); font-weight: 600; font-size: 0.95rem;
+  border: 1px solid var(--rule); border-radius: 14px;
+  box-shadow: 0 0.5rem 1.5rem rgba(10, 42, 99, 0.16);
+  transform-origin: 50% 0;           /* older toasts shrink toward their top edge, which peeks out */
+  transform: translateY(calc(var(--y) + var(--swipe))) scale(var(--scale));
+  opacity: 1;
+  touch-action: none; user-select: none; cursor: grab;
+  transition: transform 400ms var(--ease-out), opacity 400ms var(--ease-out), height 400ms var(--ease-out);
+}
+.toast:not([data-mounted]) { transform: translateY(110%); opacity: 0; transition: none; }
+.toast[data-swiping] { transition: none; cursor: grabbing; }
+.toast[data-removed] { opacity: 0; transform: translateY(calc(var(--y) + 0.75rem)) scale(var(--scale)); pointer-events: none; }
+.toast[data-swiped-out] { transform: translateY(calc(var(--swipe) + 3rem)); }
+
+/* Collapsed, only the front toast's words show; the ones behind are just edges. */
+.toast > * { transition: opacity 200ms var(--ease-out); }
+.toast-region[data-expanded="false"] .toast[data-front="false"] > * { opacity: 0; }
+
+.toast-icon {
+  flex: 0 0 auto; display: grid; place-items: center;
+  width: 1.4rem; height: 1.4rem; border-radius: 50%;
+  background: var(--leaf-dark); color: #fff; font-size: 0.8rem; font-weight: 700;
+}
+.toast-error { border-color: var(--danger); }
+.toast-error .toast-icon { background: var(--danger); }
+
+/* ---------- 12. Help page ---------- */
+.qa-log { max-height: 22rem; overflow-y: auto; margin-bottom: 1rem; }
+.qa-turn { margin-bottom: 1rem; }
+.qa-question { font-weight: 700; color: var(--navy); border-left: 5px solid var(--accent); padding-left: 0.75rem; margin-bottom: 0.4rem; }
+.qa-answer { background: var(--soft); border-radius: var(--panel-radius); padding: 0.9rem 1.1rem; }
+.qa-answer p:last-child { margin-bottom: 0; }
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; padding: 0; }
+.chip {
+  font: inherit; font-size: 0.95rem; color: var(--brand); background: var(--paper);
+  border: 1.5px solid var(--brand); border-radius: 2rem; padding: 0.3rem 0.85rem; cursor: pointer;
+}
+.chip:hover { background: var(--brand); color: #fff; }
+
+.topics { background: var(--paper); border-radius: var(--panel-radius); box-shadow: var(--shadow); }
+.topics details { border-bottom: 1px solid var(--rule); padding: 0 1.25rem; }
+.topics details:last-child { border-bottom: none; }
+.topics summary { font-weight: 600; padding: 0.7rem 0; cursor: pointer; }
+.topics details p { padding-bottom: 0.5rem; }
+#topic-search { max-width: 26rem; }
+
+/* ---------- 13. Start screen and public pages (no menu, full window) ---------- */
+body.is-public .site-header { display: none; }
+body.is-public main { max-width: none; padding: 0; }
+
+/* The application form: hills-and-lake banner, then a centered column. */
+.public-page { max-width: 54rem; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+.public-bar { display: flex; justify-content: space-between; align-items: center; max-width: none; margin-bottom: 1.5rem; }
+.public-bar a { font-weight: 700; text-decoration: none; border: 1.5px solid var(--brand); border-radius: 2rem; padding: 0.35rem 0.9rem; }
+.public-bar a:hover { background: var(--brand); color: #fff; }
+.public-page .form-page { max-width: none; }
+.public-page .page-head {
+  min-height: 14rem; padding-bottom: 6.5rem;
+  background: url("../img/hills-banner.svg") center bottom / cover no-repeat, #9fdcf6;
+  color: var(--navy);
+}
+.public-page .page-head h1 { color: var(--navy); }
+.public-page .page-head .lede { color: var(--navy); font-weight: 500; }
+.public-page .page-head :focus-visible { outline-color: var(--navy); }
+
+/* The start screen: an ocean hero with three ways in, then cards about the work. */
+.welcome { min-height: 100vh; display: flex; flex-direction: column; }
+.welcome-hero {
+  position: relative; color: #fff;
+  min-height: min(52rem, 100vh); display: flex; flex-direction: column;
+  padding: 1.5rem clamp(1.5rem, 5vw, 5rem) clamp(6rem, 12vw, 10rem);
+  background: url("../img/ocean-hero.svg") center bottom / cover no-repeat, #1d63c4;
+}
+.welcome-hero :focus-visible { outline-color: #fff; }
+.welcome-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: none; margin: 0;
+  padding: 0.6rem 1rem 0.6rem 0.75rem; border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.95); color: var(--navy); font-weight: 600;
+  box-shadow: 0 6px 24px rgba(5, 25, 70, 0.2);
+}
+.welcome-body {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 5rem); align-items: center; padding: 3rem 0 1rem;
+}
+.welcome h1 {
+  color: #fff; font-size: clamp(2.5rem, 5.2vw, 4.4rem); font-weight: 800; line-height: 1.04;
+  letter-spacing: -0.035em; max-width: 12em; text-shadow: 0 2px 24px rgba(5, 25, 70, 0.25);
+}
+.welcome-lede { font-size: 1.25rem; line-height: 1.45; color: #f2f8ff; max-width: 36ch; margin: 1.5rem 0 0; }
+
+.choice-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+.btn-pill {
+  display: inline-block; font: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1.3;
+  padding: 0.8rem 1.6rem; border: 2px solid #fff; border-radius: 3rem;
+  background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; text-decoration: none;
+}
+.btn-pill:hover { background: #fff; color: var(--brand); }
+.btn-pill-solid { background: var(--leaf-light); border-color: var(--leaf-light); color: var(--navy); }
+.btn-pill-solid:hover { background: #fff; border-color: #fff; color: var(--navy); }
+
+.choose-name { margin-top: 2.25rem; max-width: 24rem; }
+.choose-name .field { margin: 0; }
+.choose-name .choice-row { margin-top: 1rem; }
+.welcome select { border-color: #fff; }
+.welcome .error { color: #fff; background: var(--danger); display: inline-block; padding: 0.15rem 0.6rem; border-radius: 0.5rem; }  /* red text would not show on blue */
+.welcome .error:empty { display: none; }
+.welcome [aria-invalid="true"] { border-color: var(--danger); border-width: 3px; }
+
+/* The live sign-up sheet, tilted like paper on a table. */
+.hero-sheet {
+  margin: 0; justify-self: center; width: min(25rem, 100%);
+  background: var(--paper); color: var(--ink); border-radius: 18px;
+  padding: 1.4rem 1.4rem 1.1rem; transform: rotate(2.5deg);
+  box-shadow: 0 2rem 4rem rgba(5, 18, 50, 0.45);
+}
+.hero-sheet figcaption { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
+.hero-sheet figcaption strong { font-size: 1.3rem; letter-spacing: -0.015em; color: var(--navy); }
+.hero-sheet figcaption span { color: var(--ink-soft); }
+.hero-sheet .signup-sheet { margin: 0; border-radius: 0; box-shadow: none; border-top: 1px solid #c4d6ec; border-bottom: 1px solid #c4d6ec; }
+.hero-sheet .signup-sheet li { min-height: 2.7rem; }
+.hero-note { margin: 0.9rem 0 0; font-weight: 600; }
+
+/* Sections under the hero, centered like a landing page. */
+.welcome-section { width: 100%; max-width: 76rem; margin: 0 auto; padding: 3.5rem clamp(1.5rem, 4vw, 3rem) 1rem; text-align: center; }
+.welcome-section h2 { margin: 0 auto 2rem; max-width: 28ch; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.welcome-section p { margin-left: auto; margin-right: auto; }
+
+.feature-cards, .listing-cards {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem;
+}
+.feature-card {
+  background: var(--paper); border-radius: 20px; padding: 1.5rem 1.5rem 1.25rem; box-shadow: var(--shadow);
+}
+.feature-card img { display: block; width: 10rem; margin: 0 auto 0.5rem; }
+.feature-card h3 { font-size: 1.2rem; margin: 0.5rem 0; }
+.feature-card p { color: var(--ink-soft); margin-bottom: 0; }
+
+.listing-card {
+  text-align: left; background: var(--paper); border-radius: 20px; padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow); border-top: 6px solid var(--accent);
+  display: flex; flex-direction: column;
+}
+.listing-card:nth-child(2) { border-top-color: var(--leaf); }
+.listing-card:nth-child(3) { border-top-color: var(--brand); }
+.listing-card h3 { font-size: 1.2rem; margin: 0.6rem 0 0.4rem; }
+.listing-card p { margin: 0 0 0.6rem; }
+.listing-tag {
+  align-self: flex-start; font-size: 0.8rem; font-weight: 700; color: var(--leaf-dark);
+  background: #e2f7ee; border-radius: 2rem; padding: 0.15rem 0.7rem;
+}
+.listing-spots { margin-top: auto !important; font-weight: 700; color: var(--brand); }
+.welcome-cta { margin-top: 1.75rem; }
+.welcome-cta .btn { font-size: 1.05rem; padding: 0.75rem 1.6rem; }
+
+.welcome-footer {
+  margin-top: 3.5rem; padding: 2rem clamp(1.5rem, 4vw, 3rem);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+  background: var(--navy); color: #cfe2fb;
+}
+.welcome-footer .brand-name { color: #fff; }
+
+/* The one decorative animation: names appear as if being written in. It plays
+   only on the start screen, which people see rarely, so it can take its time. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-sheet .signed-name {
+    animation: write-in 0.55s ease-out both;
+    animation-delay: calc(0.5s + var(--order) * 0.3s);
+  }
+  @keyframes write-in {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+}
+
+/* ---------- 14. Small screens ---------- */
+/* Laptop widths and below: the menu drops to its own row under the logo, so nothing overlaps. */
+@media (max-width: 90rem) {
+  .site-header-inner { flex-wrap: wrap; gap: 0.25rem 1rem; padding-top: 0.6rem; }
+  .brand { order: 1; }
+  .whoami { order: 2; margin-left: auto; }
+  .site-header nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+  #nav-list { justify-content: flex-start; padding-bottom: 0.55rem; }
+  #nav-list a[aria-current="page"]::after { bottom: 0; }
+}
+
+@media (max-width: 52rem) {
+  .brand-org { display: none; }
+  .whoami #who-name { display: none; }
+  main { padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 1.8rem; }
+  /* The art shrinks into the corner, and a shade keeps the words readable over it. */
+  .page-head {
+    padding: 1.5rem 1.25rem 1.75rem; min-height: 0;
+    background:
+      linear-gradient(90deg, rgba(10, 47, 110, 0.94) 45%, rgba(10, 47, 110, 0.2) 100%),
+      url("../img/earth-banner.svg") right -4rem bottom / auto 75% no-repeat,
+      linear-gradient(115deg, #0a2f6e 0%, #0c3f92 45%, #1550b8 100%);
+  }
+  .site-header nav { overflow-x: visible; }
+  #nav-list { flex-wrap: wrap; }
+  .public-page .page-head { background-size: cover; background-position: center bottom; padding-bottom: 5rem; }
+  .welcome-body { grid-template-columns: 1fr; padding-top: 2rem; }
+  /* On a phone the art sits behind the words, so a shade of deep water keeps them readable. */
+  .welcome-hero {
+    background:
+      linear-gradient(rgba(12, 63, 146, 0.82) 0%, rgba(12, 63, 146, 0.6) 55%, rgba(12, 63, 146, 0) 85%),
+      url("../img/ocean-hero.svg") center bottom / cover no-repeat, #1d63c4;
+  }
+  .welcome-bar > span:last-child { display: none; }
+  .hero-sheet { transform: rotate(1.5deg); }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .field-row, .field-row.three { grid-template-columns: 1fr; }
+  .agenda li, .attention li { flex-wrap: wrap; }
+  .agenda-date { flex-basis: 100%; }
+
+  /* On a phone, dialogs become sheets that slide up from the bottom edge. */
+  .dialog { margin: auto 0 0; width: 100%; max-width: none; max-height: 92vh; border-radius: 18px 18px 0 0; }
+  @keyframes sheet-in { from { transform: translateY(100%); } }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
+  .dialog.animate-in { animation: sheet-in 300ms var(--ease-drawer); }
+  .dialog.animate-out { animation: sheet-out 200ms var(--ease-drawer) forwards; }
+}
+
+/* ---------- 16. Reduced motion: things still change, they just don't travel ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+  .btn:active, .btn-pill:active, .chip:active { transform: none; }
+  .toast, .toast > * { transition: opacity 150ms linear; }
+  .toast:not([data-mounted]) { transform: translateY(var(--y)); }
+}
+
+/* ---------- 15. Print: paper copies of reports, schedules and sign-up sheets ---------- */
+@media print {
+  body { background: #fff; }
+  .app { display: block; }
+  .site-header, .no-print, .toast-region, .skip-link { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .page-head, .public-page .page-head { background: none; color: #000; padding: 0; min-height: 0; border-radius: 0; }
+  .page-head h1, .page-head .lede { color: #000; }
+  .table-wrap, .agenda, .signup-sheet, .sheet, .figures > div { box-shadow: none; border: 1px solid #000; }
+  .bar, .meter-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
