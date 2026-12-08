@@ -118,7 +118,7 @@
       nextId: 100,
       settings: {
         orgName: "Maple Street Community Pantry",
-        largeText: false,
+        textSize: "100", lineSpacing: "normal", letterSpacing: "normal", theme: "default",
         role: "organizer",
         volunteerId: null
       }
@@ -132,7 +132,7 @@
       opportunities: [],
       signups: [],
       nextId: 1,
-      settings: { orgName, largeText: false, role: "organizer", volunteerId: null }
+      settings: { orgName, textSize: "100", lineSpacing: "normal", letterSpacing: "normal", theme: "default", role: "organizer", volunteerId: null }
     };
   }
 

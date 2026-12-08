@@ -23,7 +23,7 @@
  * Sections: 1 tokens, 2 base, 3 layout, 4 menu, 5 page parts, 6 buttons,
  * 7 forms, 8 tables, 9 sign-up sheet, 10 lists, 11 dialogs and toasts,
  * 12 help page, 13 start screen and public pages, 14 small screens, 15 print,
- * 16 reduced motion.
+ * 16 reduced motion, 17 display settings (text size, spacing, themes).
  */
 
 /* ---------- 1. Design tokens (colors, type, spacing used everywhere) ---------- */
@@ -49,6 +49,11 @@
   --control: #5b7bb5;     /* input outlines: 4.3:1 on white, above the 3:1 needed for controls */
   --danger: #b3261e;      /* errors and destructive actions only */
   --danger-bg: #fbe7e5;
+  --on-light: #0a2a63;    /* text on light fills (leaf buttons, sky banners); the same in every theme */
+  --on-brand: #fff;       /* text on ocean-blue, red and dark-green fills */
+  --ok-bg: #e2f7ee;       /* fill behind "active" and "attended" badges and tags */
+  --info-bg: #dcecff;     /* fill behind "application" badges */
+  --sheet-line: #c4d6ec;  /* ruled lines on sign-up sheets */
 
   --font: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   /* Motion. A strong ease-out starts fast, so things feel like they answer at once. */
@@ -61,7 +66,6 @@
   font-size: 106.25%;     /* 17px base: judges read this from across a table */
 }
 
-html.large-text { font-size: 125%; }
 
 /* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -146,7 +150,7 @@ main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1re
   font-weight: 700; font-size: 0.9rem; text-decoration: none; white-space: nowrap;
   border: 1.5px solid var(--brand); border-radius: 2rem; padding: 0.35rem 0.9rem;
 }
-.whoami a:hover { background: var(--brand); color: #fff; }
+.whoami a:hover { background: var(--brand); color: var(--on-brand); }
 
 #nav-list { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 0.15rem; }
 #nav-list a {
@@ -162,7 +166,7 @@ main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1re
   height: 4px; border-radius: 4px 4px 0 0; background: var(--leaf);
 }
 .count {
-  background: var(--leaf-light); color: var(--navy); border-radius: 1rem;
+  background: var(--leaf-light); color: var(--on-light); border-radius: 1rem;
   font-size: 0.78rem; font-weight: 800; min-width: 1.4rem; padding: 0.05rem 0.4rem; text-align: center;
 }
 
@@ -182,8 +186,8 @@ main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1re
 .page-head a { color: #fff; }
 .page-head :focus-visible { outline-color: #fff; }
 .page-head .btn { border-color: #fff; }
-.page-head .btn-primary { background: var(--leaf-light); border-color: var(--leaf-light); color: var(--navy); }
-.page-head .btn-primary:hover { background: #fff; border-color: #fff; color: var(--navy); }
+.page-head .btn-primary { background: var(--leaf-light); border-color: var(--leaf-light); color: var(--on-light); }
+.page-head .btn-primary:hover { background: #fff; border-color: #fff; color: var(--on-light); }
 .page-head .head-actions, .page-head.with-action > .btn { position: relative; z-index: 1; }
 .page-head.with-action, .section-head {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap;
@@ -245,8 +249,8 @@ main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1re
   padding: 0.1rem 0.5rem; border: 1px solid currentColor; border-radius: 1rem; white-space: nowrap;
   color: var(--ink-soft); background: var(--paper);
 }
-.badge-active, .badge-attended, .badge-open { color: var(--leaf-dark); background: #e2f7ee; border-color: var(--leaf); }
-.badge-pending { color: var(--navy); background: #dcecff; border-color: var(--brand); }
+.badge-active, .badge-attended, .badge-open { color: var(--leaf-dark); background: var(--ok-bg); border-color: var(--leaf); }
+.badge-pending { color: var(--navy); background: var(--info-bg); border-color: var(--brand); }
 .badge-scheduled { color: var(--brand); }
 .badge-no-show, .badge-cancelled { color: var(--danger); background: var(--danger-bg); }
 
@@ -263,10 +267,10 @@ main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1re
   background: var(--paper); color: var(--brand); cursor: pointer; text-decoration: none;
 }
 .btn:hover { background: var(--soft); color: var(--brand-dark); }
-.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-.btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: var(--on-brand); }
 .btn-danger { border-color: var(--danger); color: var(--danger); }
-.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger); color: var(--on-brand); }
 .btn-small { padding: 0.3rem 0.8rem; font-size: 0.9rem; white-space: nowrap; }
 
 /* Press feedback: buttons sink to 97% while held. Colors change instantly on
@@ -352,7 +356,7 @@ td.actions .btn + .btn { margin-left: 0.3rem; }
   counter-increment: line; position: relative;
   display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
   min-height: 3.1rem; padding: 0.45rem 1rem 0.45rem 4.25rem;
-  border-bottom: 1px solid #c4d6ec;  /* ruled line: pale sky */
+  border-bottom: 1px solid var(--sheet-line);  /* ruled line: pale sky */
 }
 .signup-sheet li:last-child { border-bottom: none; }
 .signup-sheet li::before {
@@ -431,7 +435,7 @@ td.actions .btn + .btn { margin-left: 0.3rem; }
 .toast-icon {
   flex: 0 0 auto; display: grid; place-items: center;
   width: 1.4rem; height: 1.4rem; border-radius: 50%;
-  background: var(--leaf-dark); color: #fff; font-size: 0.8rem; font-weight: 700;
+  background: var(--leaf-dark); color: var(--on-brand); font-size: 0.8rem; font-weight: 700;
 }
 .toast-error { border-color: var(--danger); }
 .toast-error .toast-icon { background: var(--danger); }
@@ -448,7 +452,7 @@ td.actions .btn + .btn { margin-left: 0.3rem; }
   font: inherit; font-size: 0.95rem; color: var(--brand); background: var(--paper);
   border: 1.5px solid var(--brand); border-radius: 2rem; padding: 0.3rem 0.85rem; cursor: pointer;
 }
-.chip:hover { background: var(--brand); color: #fff; }
+.chip:hover { background: var(--brand); color: var(--on-brand); }
 
 .topics { background: var(--paper); border-radius: var(--panel-radius); box-shadow: var(--shadow); }
 .topics details { border-bottom: 1px solid var(--rule); padding: 0 1.25rem; }
@@ -465,16 +469,16 @@ body.is-public main { max-width: none; padding: 0; }
 .public-page { max-width: 54rem; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
 .public-bar { display: flex; justify-content: space-between; align-items: center; max-width: none; margin-bottom: 1.5rem; }
 .public-bar a { font-weight: 700; text-decoration: none; border: 1.5px solid var(--brand); border-radius: 2rem; padding: 0.35rem 0.9rem; }
-.public-bar a:hover { background: var(--brand); color: #fff; }
+.public-bar a:hover { background: var(--brand); color: var(--on-brand); }
 .public-page .form-page { max-width: none; }
 .public-page .page-head {
   min-height: 14rem; padding-bottom: 6.5rem;
   background: url("../img/hills-banner.svg") center bottom / cover no-repeat, #9fdcf6;
-  color: var(--navy);
+  color: var(--on-light);
 }
-.public-page .page-head h1 { color: var(--navy); }
-.public-page .page-head .lede { color: var(--navy); font-weight: 500; }
-.public-page .page-head :focus-visible { outline-color: var(--navy); }
+.public-page .page-head h1 { color: var(--on-light); }
+.public-page .page-head .lede { color: var(--on-light); font-weight: 500; }
+.public-page .page-head :focus-visible { outline-color: var(--on-light); }
 
 /* The start screen: an ocean hero with three ways in, then cards about the work. */
 .welcome { min-height: 100vh; display: flex; flex-direction: column; }
@@ -488,7 +492,7 @@ body.is-public main { max-width: none; padding: 0; }
 .welcome-bar {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: none; margin: 0;
   padding: 0.6rem 1rem 0.6rem 0.75rem; border-radius: 2rem;
-  background: rgba(255, 255, 255, 0.95); color: var(--navy); font-weight: 600;
+  background: rgba(255, 255, 255, 0.95); color: var(--on-light); font-weight: 600;
   box-shadow: 0 6px 24px rgba(5, 25, 70, 0.2);
 }
 .welcome-body {
@@ -508,8 +512,8 @@ body.is-public main { max-width: none; padding: 0; }
   background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; text-decoration: none;
 }
 .btn-pill:hover { background: #fff; color: var(--brand); }
-.btn-pill-solid { background: var(--leaf-light); border-color: var(--leaf-light); color: var(--navy); }
-.btn-pill-solid:hover { background: #fff; border-color: #fff; color: var(--navy); }
+.btn-pill-solid { background: var(--leaf-light); border-color: var(--leaf-light); color: var(--on-light); }
+.btn-pill-solid:hover { background: #fff; border-color: #fff; color: var(--on-light); }
 
 .choose-name { margin-top: 2.25rem; max-width: 24rem; }
 .choose-name .field { margin: 0; }
@@ -529,7 +533,7 @@ body.is-public main { max-width: none; padding: 0; }
 .hero-sheet figcaption { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
 .hero-sheet figcaption strong { font-size: 1.3rem; letter-spacing: -0.015em; color: var(--navy); }
 .hero-sheet figcaption span { color: var(--ink-soft); }
-.hero-sheet .signup-sheet { margin: 0; border-radius: 0; box-shadow: none; border-top: 1px solid #c4d6ec; border-bottom: 1px solid #c4d6ec; }
+.hero-sheet .signup-sheet { margin: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--sheet-line); border-bottom: 1px solid var(--sheet-line); }
 .hero-sheet .signup-sheet li { min-height: 2.7rem; }
 .hero-note { margin: 0.9rem 0 0; font-weight: 600; }
 
@@ -560,7 +564,7 @@ body.is-public main { max-width: none; padding: 0; }
 .listing-card p { margin: 0 0 0.6rem; }
 .listing-tag {
   align-self: flex-start; font-size: 0.8rem; font-weight: 700; color: var(--leaf-dark);
-  background: #e2f7ee; border-radius: 2rem; padding: 0.15rem 0.7rem;
+  background: var(--ok-bg); border-radius: 2rem; padding: 0.15rem 0.7rem;
 }
 .listing-spots { margin-top: auto !important; font-weight: 700; color: var(--brand); }
 .welcome-cta { margin-top: 1.75rem; }
@@ -569,9 +573,10 @@ body.is-public main { max-width: none; padding: 0; }
 .welcome-footer {
   margin-top: 3.5rem; padding: 2rem clamp(1.5rem, 4vw, 3rem);
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
-  background: var(--navy); color: #cfe2fb;
+  background: #0a2a63; color: #cfe2fb;
 }
 .welcome-footer .brand-name { color: #fff; }
+.welcome-bar .brand-name { color: var(--on-light); }  /* the bar stays white in every theme */
 
 /* The one decorative animation: names appear as if being written in. It plays
    only on the start screen, which people see rarely, so it can take its time. */
@@ -655,3 +660,126 @@ body.is-public main { max-width: none; padding: 0; }
   .table-wrap, .agenda, .signup-sheet, .sheet, .figures > div { box-shadow: none; border: 1px solid #000; }
   .bar, .meter-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* ---------- 17. Display settings: text size, spacing and themes ----------
+   app.js copies the choices from Settings onto <html> as data attributes:
+   data-text-size, data-line-spacing, data-letter-spacing and data-theme. */
+
+/* Text size. Everything is sized in rem, so changing the root size scales the whole page.
+   100% is the normal 17px; 125% and 150% are measured from that. */
+html[data-text-size="125"] { font-size: 132.8125%; }
+html[data-text-size="150"] { font-size: 159.375%; }
+
+/* Line spacing applies to reading text, not to buttons and badges, so controls keep their shape. */
+html[data-line-spacing="relaxed"] :is(body, p, li, td, th, dd, dt, label, legend, summary, textarea, .lede) { line-height: 1.8 !important; }
+html[data-line-spacing="extra"] :is(body, p, li, td, th, dd, dt, label, legend, summary, textarea, .lede) { line-height: 2.1 !important; }
+html[data-line-spacing="relaxed"] p { margin-bottom: 1rem; }
+html[data-line-spacing="extra"] p { margin-bottom: 1.25rem; }
+
+/* Letter spacing. !important overrides the tight spacing on headings,
+   as the WCAG text-spacing guideline expects. */
+html[data-letter-spacing="wide"] body * { letter-spacing: 0.05em !important; word-spacing: 0.1em !important; }
+html[data-letter-spacing="extra"] body * { letter-spacing: 0.1em !important; word-spacing: 0.16em !important; }
+
+/* Themes change only the color variables from section 1, so every page follows.
+   They apply on screen only: printouts always use the default black-on-white. */
+@media screen {
+  /* Dark: deep-sea backgrounds with light text. Every text color is 7:1 or better on --paper. */
+  html[data-theme="dark"] {
+    color-scheme: dark;              /* dark date pickers, scroll bars and checkboxes */
+    --page: #08142a;
+    --paper: #12233f;
+    --ink: #e9f0fa;
+    --ink-soft: #b7c5dc;
+    --navy: #f1f6ff;                 /* headings */
+    --brand: #8cc4ff;
+    --brand-dark: #b8dbff;
+    --accent: #4fa9f0;
+    --leaf: #3cc39a;
+    --leaf-dark: #7fe3b9;
+    --soft: #1c355e;
+    --highlight: #1f5a49;
+    --secondary: #6f8fc4;
+    --control: #7f9fd0;
+    --rule: #2a416b;
+    --danger: #ff8a80;
+    --danger-bg: #3d1719;
+    --on-brand: #071631;
+    --ok-bg: #133d33;
+    --info-bg: #1c355e;
+    --sheet-line: #2f4a78;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  html[data-theme="dark"] .site-header { box-shadow: none; }
+  html[data-theme="dark"] .feature-card img { filter: brightness(0.92); }
+
+  /* High contrast: pure black on white, strong outlines, no shadows or soft fills. */
+  html[data-theme="contrast"] {
+    --page: #ffffff;
+    --paper: #ffffff;
+    --ink: #000000;
+    --ink-soft: #000000;
+    --navy: #000000;
+    --brand: #0033a0;                /* 11:1 on white */
+    --brand-dark: #001f66;
+    --accent: #0033a0;
+    --leaf: #006b3c;
+    --leaf-dark: #00552f;
+    --leaf-light: #8ff0c8;
+    --soft: #ffffff;
+    --highlight: #ffe600;            /* black on yellow: 18:1 */
+    --secondary: #000000;
+    --control: #000000;
+    --rule: #000000;
+    --danger: #b00000;
+    --danger-bg: #ffffff;
+    --ok-bg: #ffffff;
+    --info-bg: #ffffff;
+    --sheet-line: #000000;
+    --shadow: none;
+  }
+  html[data-theme="contrast"] :focus-visible { outline: 4px solid #000; outline-offset: 3px; }
+  html[data-theme="contrast"] :is(.sheet, .table-wrap, .agenda, .attention, .figures > div, .signup-sheet,
+    .feature-card, .listing-card, .topics, .report-summary, .toast, .dialog, .qa-answer) { border: 2px solid #000; }
+  html[data-theme="contrast"] :is(input, select, textarea) { border-width: 2px; }
+  html[data-theme="contrast"] .btn { border-width: 2px; }
+  html[data-theme="contrast"] .badge { border-width: 2px; color: #000; }
+  html[data-theme="contrast"] .table thead th { border-bottom: 3px solid #000; }
+  html[data-theme="contrast"] #nav-list a { text-decoration: underline; text-underline-offset: 0.2em; }
+  html[data-theme="contrast"] #nav-list a[aria-current="page"]::after { background: #000; }
+  html[data-theme="contrast"] .site-header { border-bottom: 3px solid #000; box-shadow: none; }
+  /* Banners drop their pictures for a solid color, so the words have nothing behind them. */
+  html[data-theme="contrast"] .page-head,
+  html[data-theme="contrast"] .public-page .page-head { background: #001a52; color: #fff; }
+  html[data-theme="contrast"] .public-page .page-head :is(h1, .lede) { color: #fff; }
+  html[data-theme="contrast"] .welcome-hero { background: #001a52; }
+  html[data-theme="contrast"] .welcome-hero :is(.welcome-lede, .eyebrow-light) { color: #fff; }
+  html[data-theme="contrast"] .flag { background: var(--highlight); }
+  html[data-theme="contrast"] .meter-track { background: #fff; border: 2px solid #000; height: 0.8rem; }
+}
+
+/* The controls on the Settings page: a row of pill-shaped radio choices. */
+.display-settings { display: grid; gap: 0.25rem; max-width: 46rem; }
+.display-settings .field { margin-bottom: 0.9rem; }
+.segmented-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.segmented {
+  display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem;
+  background: var(--soft); border: 1.5px solid var(--control); border-radius: 2rem;
+}
+.segment { position: relative; cursor: pointer; }
+.segment input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.segment span {
+  display: block; padding: 0.4rem 1rem; border-radius: 2rem;
+  font-weight: 600; color: var(--navy); white-space: nowrap;
+}
+.segment input:checked + span { background: var(--brand); color: var(--on-brand); }
+.segment input:focus-visible + span { outline: 3px solid var(--brand); outline-offset: 2px; }
+.segment:hover input:not(:checked) + span { background: var(--paper); }
+.step-button { min-width: 2.75rem; font-size: 1rem; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:active { transform: none; }
+.display-preview {
+  margin: 0.25rem 0 1.25rem; padding: 0.9rem 1.1rem; border-radius: var(--radius);
+  background: var(--soft); border-left: 5px solid var(--accent);
+}
+.display-preview p { margin: 0.2rem 0 0; }

@@ -117,7 +117,8 @@ Toasts use CSS transitions instead of keyframe animations because a transition c
 - Works by keyboard alone; visible focus outline; Escape closes dialogs; skip link to main content.
 - Every input has a label. Errors and status are written in words, never color alone.
 - Screen readers hear saved changes, errors and report updates (`aria-live`).
-- Text colors meet WCAG AA contrast. A Larger text setting is in Settings. Base text is 17px.
+- Text colors meet WCAG AA contrast. Base text is 17px.
+- **Settings > Display** offers text size (100%, 125%, 150%, with A− and A+ buttons), line spacing, letter spacing, and three themes: Default, Dark and High contrast. **Reset all display settings** restores the defaults in one click. Choices are saved with the rest of the data.
 - Layout adapts to narrow screens. Reports, schedules and sign-up sheets have print styles.
 - User-entered text is escaped before display, and CSV exports neutralize spreadsheet formulas.
 

@@ -94,8 +94,8 @@
     },
     {
       question: "How do I make the text larger?",
-      answer: "Open Settings and turn on Larger text. Every page also works with the keyboard alone: Tab moves between controls and Enter activates them.",
-      keywords: "text larger bigger size font accessibility keyboard read zoom contrast motion animation",
+      answer: "Open Settings. Under Display you can make text 125% or 150%, add space between lines and letters, and switch to Dark or High-contrast mode. Reset all display settings puts everything back. Every page also works with the keyboard alone: Tab moves between controls and Enter activates them.",
+      keywords: "text larger bigger smaller size font accessibility keyboard read zoom contrast dark theme mode night spacing letter line reset motion animation",
       link: { href: "#setup", label: "Open Settings" }
     }
   ];

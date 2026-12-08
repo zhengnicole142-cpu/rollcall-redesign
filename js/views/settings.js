@@ -1,6 +1,7 @@
 /*
  * views/settings.js
- * Display preferences for everyone, plus organizer tools for the
+ * Display preferences for everyone (text size, line and letter spacing,
+ * theme, and a reset), plus organizer tools for the
  * organization's name and for backing up, restoring or clearing data.
  */
 "use strict";
@@ -10,11 +11,64 @@
   const store = App.store;
   const ui = App.ui;
 
+  /* Labels for each display choice, in the order of store.DISPLAY_CHOICES. */
+  const DISPLAY_LABELS = {
+    textSize: { "100": "100%", "125": "125%", "150": "150%" },
+    lineSpacing: { normal: "Normal", relaxed: "Relaxed", extra: "Extra" },
+    letterSpacing: { normal: "Normal", wide: "Wide", extra: "Extra" },
+    theme: { default: "Default", dark: "Dark", contrast: "High contrast" }
+  };
+
+  /** What the toast says after a change, such as "Theme: Dark". */
+  const DISPLAY_NAMES = { textSize: "Text size", lineSpacing: "Line spacing", letterSpacing: "Letter spacing", theme: "Theme" };
+
+  /**
+   * A row of pill-shaped choices built from radio buttons, so it works with
+   * the keyboard (arrow keys move between choices) and screen readers.
+   */
+  function segmented(name, legend, hint, current) {
+    return `
+      <fieldset class="field segmented-field">
+        <legend>${esc(legend)}</legend>
+        <p class="hint">${esc(hint)}</p>
+        <div class="segmented">
+          ${store.DISPLAY_CHOICES[name].map((value) => `
+            <label class="segment">
+              <input type="radio" name="${name}" value="${value}" ${value === current ? "checked" : ""}>
+              <span>${esc(DISPLAY_LABELS[name][value])}</span>
+            </label>`).join("")}
+        </div>
+      </fieldset>`;
+  }
+
+  /** The text size choices with A− and A+ buttons on either side. */
+  function textSizeControl(current) {
+    const sizes = store.DISPLAY_CHOICES.textSize;
+    const index = sizes.indexOf(current);
+    return `
+      <fieldset class="field segmented-field">
+        <legend>Text size</legend>
+        <p class="hint">Makes every page larger. Your browser's zoom works too.</p>
+        <div class="segmented-row">
+          <button type="button" class="btn btn-small step-button" data-action="text-smaller" aria-label="Decrease text size" title="Decrease text size" ${index === 0 ? "disabled" : ""}>A−</button>
+          <div class="segmented">
+            ${sizes.map((value) => `
+              <label class="segment">
+                <input type="radio" name="textSize" value="${value}" ${value === current ? "checked" : ""}>
+                <span>${DISPLAY_LABELS.textSize[value]}</span>
+              </label>`).join("")}
+          </div>
+          <button type="button" class="btn btn-small step-button" data-action="text-larger" aria-label="Increase text size" title="Increase text size" ${index === sizes.length - 1 ? "disabled" : ""}>A+</button>
+        </div>
+      </fieldset>`;
+  }
+
   App.views.setup = {
     title: () => "Settings",
     render(root) {
       const isOrganizer = store.role() === "organizer";
       const settings = store.settings();
+      const display = store.display();
 
       root.innerHTML = `
         <header class="page-head">
@@ -24,10 +78,18 @@
 
         <section aria-labelledby="display-heading">
           <h2 id="display-heading">Display</h2>
-          <label class="check">
-            <input type="checkbox" id="large-text" ${settings.largeText ? "checked" : ""}>
-            <span>Larger text</span>
-          </label>
+          <p class="muted">These choices apply on this computer for everyone using Rollcall.</p>
+          <form id="display-form" class="sheet display-settings" novalidate aria-label="Display settings">
+            ${textSizeControl(display.textSize)}
+            ${segmented("lineSpacing", "Line spacing", "More space between lines of text.", display.lineSpacing)}
+            ${segmented("letterSpacing", "Letter spacing", "More space between letters and words.", display.letterSpacing)}
+            ${segmented("theme", "Theme", "Dark is easier on the eyes in low light. High contrast uses black and white with strong outlines.", display.theme)}
+            <div class="display-preview" aria-hidden="true">
+              <strong>Preview</strong>
+              <p>Weekend food drive needs 3 more volunteers on Saturday morning.</p>
+            </div>
+            <button type="button" class="btn" data-action="reset-display" title="Text size, spacing and theme go back to how Rollcall started">Reset all display settings</button>
+          </form>
         </section>
 
         ${isOrganizer ? `
@@ -58,10 +120,12 @@
         </section>` : ""}`;
 
       root.onchange = (event) => {
-        if (event.target.id === "large-text") {
-          store.updateSettings({ largeText: event.target.checked });
+        if (event.target.closest("#display-form") && event.target.type === "radio") {
+          const { name, value } = event.target;
+          store.updateDisplay({ [name]: value });
           App.applyDisplay();
-          ui.toast(event.target.checked ? "Larger text turned on" : "Larger text turned off");
+          if (name === "textSize") App.refresh(); // updates which of A− and A+ can be pressed
+          ui.toast(`${DISPLAY_NAMES[name]}: ${DISPLAY_LABELS[name][value]}`);
         }
 
         if (event.target.id === "restore-file" && event.target.files[0]) {
@@ -83,7 +147,7 @@
 
       root.onsubmit = (event) => {
         event.preventDefault();
-        if (event.target.id !== "org-form") return;
+        if (event.target.id !== "org-form") return; // the display form has no submit; changes apply at once
         const { errors, clean } = App.validate.orgName(ui.readForm(event.target).orgName);
         ui.showErrors(event.target, errors);
         if (Object.keys(errors).length > 0) return;
@@ -95,6 +159,29 @@
       root.onclick = async (event) => {
         const button = event.target.closest("[data-action]");
         if (!button) return;
+
+        if (button.dataset.action === "text-smaller" || button.dataset.action === "text-larger") {
+          const sizes = store.DISPLAY_CHOICES.textSize;
+          const step = button.dataset.action === "text-larger" ? 1 : -1;
+          const next = sizes[sizes.indexOf(store.display().textSize) + step];
+          if (next) {
+            store.updateDisplay({ textSize: next });
+            App.applyDisplay();
+            App.refresh();
+            ui.toast(`Text size: ${DISPLAY_LABELS.textSize[next]}`);
+            // Keep keyboard focus on the same button after the page redraws.
+            const again = document.querySelector(`[data-action="${button.dataset.action}"]:not([disabled])`)
+              || document.querySelector('#display-form input[name="textSize"]:checked');
+            if (again) again.focus();
+          }
+        }
+
+        if (button.dataset.action === "reset-display") {
+          store.resetDisplay();
+          App.applyDisplay();
+          App.refresh();
+          ui.toast("Display settings restored to default");
+        }
 
         if (button.dataset.action === "backup") {
           ui.download(`rollcall-backup-${today()}.json`, store.exportJSON(), "application/json");

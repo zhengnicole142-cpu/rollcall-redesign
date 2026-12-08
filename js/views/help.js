@@ -143,7 +143,7 @@
           <h2 id="access-heading">Keyboard and accessibility</h2>
           <ul>
             <li>Every control works with the keyboard: Tab and Shift+Tab move, Enter or Space activates, Escape closes a dialog.</li>
-            <li>Turn on Larger text in <a href="#setup">Settings</a>.</li>
+            <li>Change the text size, line and letter spacing, or switch to Dark or High-contrast mode in <a href="#setup">Settings</a>.</li>
             <li>Status is always written in words, never shown by color alone.</li>
             <li>Turn on Reduce motion in your computer's accessibility settings and Rollcall stops moving things around.</li>
             <li>Messages at the bottom of the screen stay while you point at them. Drag one down to dismiss it.</li>

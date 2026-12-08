@@ -81,7 +81,13 @@
 
   /** Applies display settings that affect the whole program. */
   function applyDisplay() {
-    document.documentElement.classList.toggle("large-text", Boolean(store.settings().largeText));
+    // Each setting becomes a data attribute on <html>; styles.css section 17 reads them.
+    const settings = store.display();
+    const root = document.documentElement.dataset;
+    root.textSize = settings.textSize;
+    root.lineSpacing = settings.lineSpacing;
+    root.letterSpacing = settings.letterSpacing;
+    root.theme = settings.theme;
   }
 
   function start() {

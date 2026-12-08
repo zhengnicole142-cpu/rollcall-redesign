@@ -13,7 +13,8 @@
  *   opportunities: [ { id, title, category, description, date, start, end, location, capacity, skill, status } ],
  *   signups:       [ { id, volunteerId, opportunityId, status, hours } ],   // links one volunteer to one opportunity
  *   nextId:        number used to create unique ids,
- *   settings:      { orgName, largeText, role, volunteerId }
+ *   settings:      { orgName, role, volunteerId, textSize, lineSpacing, letterSpacing, theme }
+ *                  (older saves may hold largeText instead of textSize; display() reads both)
  * }
  */
 "use strict";
@@ -216,6 +217,48 @@
     save();
   }
 
+  /* ---------- Display settings (text size, spacing, theme) ---------- */
+
+  /** The allowed values for each display setting. The first value is the default. */
+  const DISPLAY_CHOICES = {
+    textSize: ["100", "125", "150"],                // percent of the normal text size
+    lineSpacing: ["normal", "relaxed", "extra"],    // space between lines
+    letterSpacing: ["normal", "wide", "extra"],     // space between letters and words
+    theme: ["default", "dark", "contrast"]
+  };
+
+  /**
+   * The current display settings, always valid. A value that is missing or not
+   * in DISPLAY_CHOICES (an old save, or a hand-edited backup) falls back to the
+   * default, so a bad value can never break the page.
+   */
+  function display() {
+    const saved = state.settings;
+    const result = {};
+    for (const [key, allowed] of Object.entries(DISPLAY_CHOICES)) {
+      let value = saved[key];
+      if (key === "textSize" && value === undefined && saved.largeText) value = "125"; // the old Larger text switch
+      result[key] = allowed.includes(value) ? value : allowed[0];
+    }
+    return result;
+  }
+
+  /** Saves display changes, ignoring any value that is not allowed. */
+  function updateDisplay(changes) {
+    for (const [key, value] of Object.entries(changes)) {
+      if (DISPLAY_CHOICES[key] && DISPLAY_CHOICES[key].includes(value)) state.settings[key] = value;
+    }
+    delete state.settings.largeText; // replaced by textSize
+    save();
+  }
+
+  /** Puts every display setting back to its default. Records and the organization name are untouched. */
+  function resetDisplay() {
+    for (const [key, allowed] of Object.entries(DISPLAY_CHOICES)) state.settings[key] = allowed[0];
+    delete state.settings.largeText;
+    save();
+  }
+
   /** "organizer" or "volunteer". Falls back to organizer if the chosen volunteer is gone. */
   function role() {
     return currentVolunteer() ? "volunteer" : "organizer";
@@ -265,6 +308,7 @@
     opportunities, opportunity, saveOpportunity, setOpportunityStatus, upcoming, byDateTime,
     signups, signup, signupsFor, signupsOf, filled, addSignup, removeSignup, recordAttendance,
     settings, updateSettings, role, currentVolunteer,
+    DISPLAY_CHOICES, display, updateDisplay, resetDisplay,
     exportJSON, importJSON, resetToSample, eraseAll
   };
 })(window.App);
