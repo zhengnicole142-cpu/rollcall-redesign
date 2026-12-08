@@ -132,7 +132,7 @@ main { width: 100%; max-width: 80rem; margin: 0 auto; padding: 2.25rem clamp(1re
 /* ---------- 4. Menu ---------- */
 .brand { margin: 0; display: flex; flex-direction: column; flex: 0 0 auto; }
 .brand-name { display: flex; align-items: center; gap: 0.55rem; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
-/* The mark: a tick over a wave. */
+/* The mark: an ocean wave curling up like a cupped hand, holding a sprout. */
 .brand-name::before {
   content: ""; width: 2rem; height: 2rem; flex: 0 0 auto;
   background: url("../img/logo.svg") center / contain no-repeat;
