@@ -95,7 +95,7 @@ state = {
 
 The look follows friendly volunteering sites: a white menu bar across the top, rounded white cards with soft shadows, pill-shaped buttons, and flat illustrations of the ocean and the Earth. Each color has one job: ocean blue (`#1550B8`) for links, primary buttons and the current page; deep sea (`#0C3F92`) for page banners and the start screen; sky (`#3E9EE6`) for accents such as progress meters; leaf green (`#2AA883`) for "done" and "needs attention" markers; seafoam (`#C6F1E1`) as a highlighter. Text is near-black on white. Red appears only for errors and destructive actions.
 
-Illustrations in `img/` are original SVG drawings made for Rollcall: an underwater start screen (`ocean-hero.svg`), an Earth-and-sprout banner on every page (`earth-banner.svg`), a hills-and-lake banner on the application form (`hills-banner.svg`), three small card pictures (`spot-*.svg`) and the logo (`logo.svg`: a round ocean wave whose three crests, each with a splash above, read as people with linked arms: a community). They are files on disk, so the program still works offline.
+Illustrations in `img/` are original SVG drawings made for Rollcall: an underwater start screen (`ocean-hero.svg`), an Earth-and-sprout banner on every page (`earth-banner.svg`), a hills-and-lake banner on the application form (`hills-banner.svg`), three small card pictures (`spot-*.svg`) and the logo (`logo.svg`: a flat digital Earth with turquoise coastlines and a green sprout growing from the top). They are files on disk, so the program still works offline.
 
 ### Motion
 
