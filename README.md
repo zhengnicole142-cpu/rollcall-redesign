@@ -1,10 +1,13 @@
 # Rollcall
 
-Volunteer management for nonprofits. Built for the 2026-2027 FBLA Coding & Programming topic, **Serving the Community: Nonprofit Volunteer Management**.
+Volunteer management for nonprofits.
 
-Rollcall helps a nonprofit recruit volunteers, plan service opportunities, fill sign-up sheets, record attendance and hours, and report on participation. Organizers and volunteers each get their own view.
+Rollcall helps a nonprofit recruit volunteers, plan service opportunities, fill sign up sheets, record attendance and hours, and report on participation. Organizers and volunteers each get their own view.
 
-**Team:** _add names, chapter and school here_
+**Team:** Nicole Zheng, Willie Nguyen, Pranav Manthena
+**Chapter/School:** East Lake High School
+**Event:** Coding and Programming
+**Live Application:** 
 
 ## How to run it
 
