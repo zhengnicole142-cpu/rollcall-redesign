@@ -5,7 +5,9 @@ Volunteer management for nonprofits.
 Rollcall helps a nonprofit recruit volunteers, plan service opportunities, fill sign up sheets, record attendance and hours, and report on participation. Organizers and volunteers each get their own view.
 
 **Team:** Nicole Zheng, Willie Nguyen, Pranav Manthena
+
 **Chapter/School:** East Lake High School
+
 **Event:** Coding and Programming
 
 ## How to run it
