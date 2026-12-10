@@ -102,26 +102,6 @@ state = {
 - Dates are stored as `YYYY-MM-DD` text and times as `HH:MM`, so they sort correctly as plain strings.
 - Variables use `const` unless they must change, and are declared in the smallest scope that needs them.
 
-### Design and accessibility
-
-The look follows friendly volunteering sites: a white menu bar across the top, rounded white cards with soft shadows, pill-shaped buttons, and flat illustrations of the ocean and the Earth. Each color has one job: ocean blue (`#1550B8`) for links, primary buttons and the current page; deep sea (`#0C3F92`) for page banners and the start screen; sky (`#3E9EE6`) for accents such as progress meters; leaf green (`#2AA883`) for "done" and "needs attention" markers; seafoam (`#C6F1E1`) as a highlighter. Text is near-black on white. Red appears only for errors and destructive actions.
-
-Illustrations in `img/` are original SVG drawings made for Rollcall: an underwater start screen (`ocean-hero.svg`), an Earth-and-sprout banner on every page (`earth-banner.svg`), a hills-and-lake banner on the application form (`hills-banner.svg`), three small card pictures (`spot-*.svg`) and the logo (`logo.svg`: a flat digital Earth with turquoise coastlines and a green sprout growing from the top). They are files on disk, so the program still works offline.
-
-### Motion
-
-Animation is used only where it has a job, and kept fast (300ms or less):
-
-| Where | What it does | Why |
-|---|---|---|
-| Every button | Sinks to 97% while pressed | Instant feedback that the press registered |
-| Dialogs | Grow in from 96% over 200ms; fade out in 150ms. On phones they slide up from the bottom like a sheet | Stops a form popping in from nowhere; leaving faster returns you to the page sooner |
-| Toast messages | Slide up and stack; older ones tuck behind, 14px higher and 5% smaller. Hover fans them out, and the 4-second timer pauses. Drag one down (or flick it) to dismiss | Confirms what happened without interrupting; nobody misses a message |
-| Start screen | Names write themselves onto the sign-up sheet | Delight on a screen people see rarely |
-
-What is deliberately **not** animated: hovers and page changes, because people see them hundreds of times a session. Anything started from the keyboard (a dialog opened with Enter, closed with Escape) appears at once, because animation makes a key press feel slow. The computer's **Reduce motion** setting turns movement off everywhere.
-
-Toasts use CSS transitions instead of keyframe animations because a transition can change direction halfway, so quick messages in a row re-target smoothly instead of jumping.
 
 ### Accessibility
 
@@ -133,18 +113,6 @@ Toasts use CSS transitions instead of keyframe animations because a transition c
 - Layout adapts to narrow screens. Reports, schedules and sign-up sheets have print styles.
 - User-entered text is escaped before display, and CSV exports neutralize spreadsheet formulas.
 
-## How Rollcall meets the FBLA judging criteria
-
-| Rubric area | Where to look |
-|---|---|
-| Addresses the topic | Every part of the topic maps to a page (see **What it does**). Volunteers, shifts, hours and reports are all linked through one data model. |
-| Data handling and storage | One JSON object in `localStorage` (`js/store.js`), checked before it is trusted, with backup, restore and reset in **Settings**. No server or internet needed. |
-| Input validation | `js/validate.js`: format checks and meaning checks on every form, with plain-language messages beside each field. |
-| Intelligent features | Smart matching (`js/matching.js`) and the Ask Rollcall assistant (`js/assistant.js`). |
-| Reports and output | Four customizable reports with highlights, exported as CSV, text summary or PDF (`js/views/reports.js`). |
-| User experience | Top menu, illustrated page banners, hints under fields, hover tooltips on key buttons, confirmations before anything is deleted, toasts after every save, a Help page, and larger-text and keyboard support. |
-| Code quality | One job per file, one shared `App` object, comments that explain why, `const` by default, no global variables. |
-| Demo readiness | Sample data loads on first run. **Settings > Reload sample data** restores it at any time, and **Erase all records** starts empty. |
 
 ### Suggested demo path for judges
 
@@ -167,7 +135,6 @@ Toasts use CSS transitions instead of keyframe animations because a transition c
 The full record is in **[CREDITS.md](CREDITS.md)**. In short:
 
 - **Libraries:** none. No frameworks, templates, icon sets or web fonts; only features built into the browser.
-- **Images:** all original SVG drawings. Style references (Idealist.org, flat ocean and Earth Day illustrations, a Pinterest Earth drawing) are listed in CREDITS.md; none of those images are included.
-- **Ideas:** motion rules from Emil Kowalski's articles at [emilkowal.ski](https://emilkowal.ski); accessibility targets from WCAG 2.2.
+- **Images:** all original SVG drawings.
 - **Data:** sample volunteers and organizations are fictional.
-- **Tools (not part of the program):** Claude, an AI assistant by Anthropic, helped draft code, art and documentation, which the team reviewed and edited. Playwright and Node.js ran automated checks; GitHub hosts the code and the live site.
+- **Tools (not part of the program):** Claude, an AI assistant by Anthropic, helped detect errors in the code which the team reviewed and edited. Playwright and Node.js ran automated checks; GitHub hosts the code and the live site.
