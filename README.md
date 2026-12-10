@@ -7,13 +7,12 @@ Rollcall helps a nonprofit recruit volunteers, plan service opportunities, fill 
 **Team:** Nicole Zheng, Willie Nguyen, Pranav Manthena
 **Chapter/School:** East Lake High School
 **Event:** Coding and Programming
-**Live Application:** 
 
 ## How to run it
 
 **Online:** open the live copy at **https://zhengnicole142-cpu.github.io/rollcall-redesign/**
 
-**Offline (for presenting):**
+**Offline:**
 
 1. Download the source code from [github.com/zhengnicole142-cpu/rollcall-redesign](https://github.com/zhengnicole142-cpu/rollcall-redesign) (green **Code** button, then **Download ZIP**) and unzip it anywhere on the computer.
 2. Double-click `index.html`. It opens in the default browser.
