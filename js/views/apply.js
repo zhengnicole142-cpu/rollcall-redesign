@@ -1,9 +1,7 @@
-/*
- * views/apply.js
- * The recruiting form, reached from the start screen. It fills the window
- * with no menu, so a laptop can be left open at a sign-up table. Each
- * application is saved as "pending" until an organizer approves it.
- */
+// views/apply.js
+// The recruiting form, reached from the start screen. It fills the window
+// with no menu, so a laptop can be left open at a sign-up table. Each
+// application is saved as "pending" until an organizer approves it.
 "use strict";
 
 (function (App) {

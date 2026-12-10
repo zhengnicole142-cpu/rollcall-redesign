@@ -1,10 +1,8 @@
-/*
- * views/opportunities.js
- * Two pages that share this file:
- *   1. The list of opportunities (organizers manage them; volunteers sign up).
- *   2. One opportunity's page, built around its sign-up sheet: who is coming,
- *      which spots are open, suggested volunteers, and attendance recording.
- */
+// views/opportunities.js
+// Two pages that share this file:
+//   1. The list of opportunities (organizers manage them; volunteers sign up).
+//   2. One opportunity's page, built around its sign-up sheet: who is coming,
+//      which spots are open, suggested volunteers, and attendance recording.
 "use strict";
 
 (function (App) {
@@ -14,7 +12,7 @@
 
   const filter = { when: "upcoming", category: "", status: "", date: "", query: "" };
 
-  /* ---------- Shared actions ---------- */
+  // ---------- Shared actions ----------
 
   function openForm(id) {
     const opp = id ? store.opportunity(id) : null;
@@ -49,7 +47,7 @@
     });
   }
 
-  /** Signs the current volunteer up, after the validation rules agree. */
+  // Signs the current volunteer up, after the validation rules agree.
   function join(person, opportunityId) {
     const problem = App.validate.signup(person.id, opportunityId);
     if (problem) {
@@ -77,9 +75,9 @@
     }
   }
 
-  /* ---------- Page 1: the list ---------- */
+  // ---------- Page 1: the list ----------
 
-  /** The button a volunteer sees on each row: sign up, cancel, or why they can't. */
+  // The button a volunteer sees on each row: sign up, cancel, or why they can't.
   function volunteerAction(person, opp) {
     const mine = store.signupsFor(opp.id).some((item) => item.volunteerId === person.id);
     if (opp.date < today()) return mine ? ui.badge("attended", "You signed up") : "";
@@ -88,10 +86,8 @@
     return `<button type="button" class="btn btn-primary btn-small" data-action="join" data-id="${opp.id}">Sign up</button>`;
   }
 
-  /**
-   * Status filter. "open" means the sheet still has spots, "full" means every
-   * spot is taken, and "cancelled" is an opportunity the organizer called off.
-   */
+  // Status filter. "open" means the sheet still has spots, "full" means every
+  // spot is taken, and "cancelled" is an opportunity the organizer called off.
   function matchesStatus(opp) {
     if (!filter.status) return true;
     if (filter.status === "cancelled") return opp.status === "cancelled";
@@ -199,9 +195,9 @@
     }
   };
 
-  /* ---------- Page 2: one opportunity and its sign-up sheet ---------- */
+  // ---------- Page 2: one opportunity and its sign-up sheet ----------
 
-  /** One line of the sign-up sheet for a volunteer who has signed up. */
+  // One line of the sign-up sheet for a volunteer who has signed up.
   function sheetLine(item, opp, viewer) {
     const signer = store.volunteer(item.volunteerId);
     const happened = opp.date <= today();
@@ -261,7 +257,7 @@
     });
   }
 
-  /** The organizer's tools for filling the sheet: suggestions first, then anyone. */
+  // The organizer's tools for filling the sheet: suggestions first, then anyone.
   function addVolunteerSection(opp) {
     const suggestions = App.matching.suggestVolunteers(opp, 4);
     const everyoneElse = store.volunteers()
@@ -355,7 +351,7 @@
 
       ${!viewer && canChangeSheet ? addVolunteerSection(opp) : ""}`;
 
-    /* Adds a volunteer chosen by the organizer; walk-ins on past dates are allowed. */
+    // Adds a volunteer chosen by the organizer; walk-ins on past dates are allowed.
     const addToSheet = (volunteerId) => {
       const problem = App.validate.signup(volunteerId, opp.id, { allowPast: true });
       if (problem) return problem;

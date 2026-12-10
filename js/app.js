@@ -1,21 +1,19 @@
-/*
- * app.js
- * Starts the program and connects everything: builds the menu for the
- * current role, switches pages when the address changes, and redraws the
- * current page after data changes. This file loads last.
- *
- * Pages are chosen by the part of the address after "#":
- *   index.html                   shows the start screen (App.views.welcome)
- *   index.html#volunteers        shows App.views.volunteers
- *   index.html#opportunity-o7    shows App.views.opportunity for id "o7"
- */
+// app.js
+// Starts the program and connects everything: builds the menu for the
+// current role, switches pages when the address changes, and redraws the
+// current page after data changes. This file loads last.
+//
+// Pages are chosen by the part of the address after "#":
+//   index.html                   shows the start screen (App.views.welcome)
+//   index.html#volunteers        shows App.views.volunteers
+//   index.html#opportunity-o7    shows App.views.opportunity for id "o7"
 "use strict";
 
 (function (App) {
   const { esc } = App.utils;
   const store = App.store;
 
-  /* Menu for each role: [page name, label]. A page not listed here can't be opened by that role. */
+  // Menu for each role: [page name, label]. A page not listed here can't be opened by that role.
   const MENUS = {
     organizer: [
       ["dashboard", "Dashboard"], ["volunteers", "Volunteers"], ["opportunities", "Opportunities"],
@@ -30,10 +28,10 @@
 
   const DETAIL_PREFIX = "opportunity-";
 
-  /* Pages anyone can open. They fill the whole window, with no menu. */
+  // Pages anyone can open. They fill the whole window, with no menu.
   const PUBLIC_PAGES = ["welcome", "apply"];
 
-  /** Reads the address and decides which page to show. Unknown pages fall back to the dashboard. */
+  // Reads the address and decides which page to show. Unknown pages fall back to the dashboard.
   function currentRoute() {
     const name = window.location.hash.replace(/^#/, "") || "welcome";
     if (PUBLIC_PAGES.includes(name)) return { page: name, param: null, menu: null };
@@ -42,7 +40,7 @@
     return allowed ? { page: name, param: null, menu: name } : { page: "dashboard", param: null, menu: "dashboard" };
   }
 
-  /** Draws the menu, shows who is using the program, and marks the current page. */
+  // Draws the menu, shows who is using the program, and marks the current page.
   function renderMenu() {
     const route = currentRoute();
     const pending = store.volunteers().filter((person) => person.status === "pending").length;
@@ -61,7 +59,7 @@
     document.getElementById("who-name").textContent = viewer ? `${App.utils.fullName(viewer)}, volunteer` : "Organizer";
   }
 
-  /** Draws the current page. Called on every page change and after every data change. */
+  // Draws the current page. Called on every page change and after every data change.
   function renderPage() {
     const route = currentRoute();
     const view = App.views[route.page];
@@ -79,7 +77,7 @@
     renderMenu();
   }
 
-  /** Applies display settings that affect the whole program. */
+  // Applies display settings that affect the whole program.
   function applyDisplay() {
     // Each setting becomes a data attribute on <html>; styles.css section 17 reads them.
     const settings = store.display();
@@ -96,7 +94,7 @@
     renderPage();
   }
 
-  /* Events that belong to the whole program */
+  // Events that belong to the whole program
 
   window.addEventListener("hashchange", () => {
     renderPage();
@@ -106,13 +104,13 @@
     window.scrollTo(0, 0);
   });
 
-  /* The skip link moves focus without changing the page address. */
+  // The skip link moves focus without changing the page address.
   document.querySelector(".skip-link").addEventListener("click", (event) => {
     event.preventDefault();
     document.getElementById("main").focus();
   });
 
-  /** Redraws the current page after a data change, keeping the scroll position. */
+  // Redraws the current page after a data change, keeping the scroll position.
   function refresh() {
     const scroll = window.scrollY;
     renderPage();

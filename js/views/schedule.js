@@ -1,10 +1,8 @@
-/*
- * views/schedule.js
- * A week-by-week view of who is working when.
- *   Organizer: every upcoming opportunity with the names on its sheet.
- *   Volunteer: their own upcoming shifts, their past record and a CSV download
- *              of their hours (useful for school or court service-hour forms).
- */
+// views/schedule.js
+// A week-by-week view of who is working when.
+//   Organizer: every upcoming opportunity with the names on its sheet.
+//   Volunteer: their own upcoming shifts, their past record and a CSV download
+//              of their hours (useful for school or court service-hour forms).
 "use strict";
 
 (function (App) {
@@ -12,7 +10,7 @@
   const store = App.store;
   const ui = App.ui;
 
-  /** Groups opportunities under the Monday that starts their week. Returns a Map. */
+  // Groups opportunities under the Monday that starts their week. Returns a Map.
   function groupByWeek(opportunities) {
     const weeks = new Map();
     opportunities.forEach((opp) => {

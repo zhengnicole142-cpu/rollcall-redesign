@@ -1,18 +1,16 @@
-/*
- * validate.js
- * Every rule for checking user input lives here. Each function checks input
- * at two levels:
- *
- *   Syntactic: is the text in the right format?
- *              (an email has an @, a date is YYYY-MM-DD, capacity is a whole number)
- *   Semantic:  does the value make sense given the rest of the data?
- *              (the email is not already used, the end time is after the start,
- *               the volunteer is not double-booked, the sheet is not full)
- *
- * Form validators return { errors, clean }. `errors` maps a field name to a
- * message; an empty object means the input is valid. `clean` is the tidied
- * record that is safe to save.
- */
+// validate.js
+// Every rule for checking user input lives here. Each function checks input
+// at two levels:
+//
+//   Syntactic: is the text in the right format?
+//              (an email has an @, a date is YYYY-MM-DD, capacity is a whole number)
+//   Semantic:  does the value make sense given the rest of the data?
+//              (the email is not already used, the end time is after the start,
+//               the volunteer is not double-booked, the sheet is not full)
+//
+// Form validators return { errors, clean }. `errors` maps a field name to a
+// message; an empty object means the input is valid. `clean` is the tidied
+// record that is safe to save.
 "use strict";
 
 (function (App) {
@@ -24,13 +22,13 @@
   const MAX_CAPACITY = 200;
   const MAX_YEARS_AHEAD = 2;
 
-  /** True only for a date that exists on the calendar (rejects 2027-02-30). */
+  // True only for a date that exists on the calendar (rejects 2027-02-30).
   function isRealDate(text) {
     if (!DATE_PATTERN.test(text)) return false;
     return App.utils.toISO(App.utils.parseDate(text)) === text;
   }
 
-  /* ---------- Volunteer form ---------- */
+  // ---------- Volunteer form ----------
 
   function volunteer(input, editingId) {
     const errors = {};
@@ -71,7 +69,7 @@
     return { errors, clean: { firstName, lastName, email, phone, skills, availability, notes } };
   }
 
-  /* ---------- Opportunity form ---------- */
+  // ---------- Opportunity form ----------
 
   function opportunity(input, editingId) {
     const errors = {};
@@ -134,12 +132,10 @@
     return { errors, clean: { title, category, description, date, start, end, location, capacity, skill } };
   }
 
-  /* ---------- Signing a volunteer up for an opportunity ---------- */
+  // ---------- Signing a volunteer up for an opportunity ----------
 
-  /**
-   * Returns "" when the sign-up is allowed, or a message explaining why not.
-   * options.allowPast lets an organizer add a walk-in to a finished event.
-   */
+  // Returns "" when the sign-up is allowed, or a message explaining why not.
+  // options.allowPast lets an organizer add a walk-in to a finished event.
   function signup(volunteerId, opportunityId, options) {
     const { today, toMinutes, formatTime } = App.utils;
     const store = App.store;
@@ -174,7 +170,7 @@
     return "";
   }
 
-  /* ---------- Recording attendance ---------- */
+  // ---------- Recording attendance ----------
 
   function attendance(input, opp) {
     const errors = {};
@@ -200,7 +196,7 @@
     return { errors, clean: { status, hours } };
   }
 
-  /* ---------- Report date range ---------- */
+  // ---------- Report date range ----------
 
   function reportRange(from, to) {
     const errors = {};
@@ -210,7 +206,7 @@
     return errors;
   }
 
-  /* ---------- Organization name ---------- */
+  // ---------- Organization name ----------
 
   function orgName(text) {
     const name = (text || "").trim();

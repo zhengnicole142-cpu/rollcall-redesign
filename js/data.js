@@ -1,8 +1,6 @@
-/*
- * data.js
- * Fixed lists used across the program (skills, categories, weekdays) and the
- * sample data that fills the program the first time it is opened.
- */
+// data.js
+// Fixed lists used across the program (skills, categories, weekdays) and the
+// sample data that fills the program the first time it is opened.
 "use strict";
 
 (function (App) {
@@ -15,18 +13,16 @@
     "Food security", "Education", "Environment", "Seniors", "Community events", "Health"
   ];
 
-  /* Availability is stored with these three-letter codes, Monday first. */
+  // Availability is stored with these three-letter codes, Monday first.
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-  /**
-   * Builds the sample data. Dates are calculated from today, so the demo
-   * always has both finished and upcoming opportunities whenever it is opened.
-   */
+  // Builds the sample data. Dates are calculated from today, so the demo
+  // always has both finished and upcoming opportunities whenever it is opened.
   function buildSeed() {
     const { today, addDays } = App.utils;
     const day = (offset) => addDays(today(), offset);
 
-    /* [first name, last name, skills, availability, status] */
+    // [first name, last name, skills, availability, status]
     const people = [
       ["Amara", "Okafor", ["Cooking", "First aid"], ["Sat", "Sun"], "active"],
       ["Diego", "Ramirez", ["Driving", "Spanish speaking"], ["Mon", "Wed", "Sat"], "active"],
@@ -42,7 +38,7 @@
       ["Elijah", "Brooks", ["Tutoring"], ["Tue", "Thu"], "pending"]
     ];
 
-    /* Removes accents so "Tomás" gives a plain email address. */
+    // Removes accents so "Tomás" gives a plain email address.
     const plain = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
     const volunteers = people.map(([firstName, lastName, skills, availability, status], index) => ({
@@ -58,7 +54,7 @@
       notes: ""
     }));
 
-    /* [title, category, days from today, start, end, location, capacity, preferred skill, description] */
+    // [title, category, days from today, start, end, location, capacity, preferred skill, description]
     const events = [
       ["Food pantry sorting", "Food security", -42, "09:00", "12:00", "Pantry warehouse", 6, "", "Sort and shelve donated food."],
       ["After-school tutoring", "Education", -30, "15:30", "17:30", "Maple Street Library", 4, "Tutoring", "Help students in grades 3 to 6 with reading and math."],
@@ -83,7 +79,7 @@
       })
     );
 
-    /* For each opportunity (same order as above): [volunteer number, result, hours]. */
+    // For each opportunity (same order as above): [volunteer number, result, hours].
     const rosters = [
       [[1, "attended", 3], [2, "attended", 3], [4, "attended", 3], [6, "attended", 2.5], [10, "attended", 3]],
       [[3, "attended", 2], [7, "attended", 2], [9, "no-show", null]],
@@ -125,7 +121,7 @@
     };
   }
 
-  /** An empty data set, for organizations starting with their own records. */
+  // An empty data set, for organizations starting with their own records.
   function buildEmpty(orgName) {
     return {
       volunteers: [],

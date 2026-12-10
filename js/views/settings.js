@@ -1,9 +1,7 @@
-/*
- * views/settings.js
- * Display preferences for everyone (text size, line and letter spacing,
- * theme, and a reset), plus organizer tools for the
- * organization's name and for backing up, restoring or clearing data.
- */
+// views/settings.js
+// Display preferences for everyone (text size, line and letter spacing,
+// theme, and a reset), plus organizer tools for the
+// organization's name and for backing up, restoring or clearing data.
 "use strict";
 
 (function (App) {
@@ -11,7 +9,7 @@
   const store = App.store;
   const ui = App.ui;
 
-  /* Labels for each display choice, in the order of store.DISPLAY_CHOICES. */
+  // Labels for each display choice, in the order of store.DISPLAY_CHOICES.
   const DISPLAY_LABELS = {
     textSize: { "100": "100%", "125": "125%", "150": "150%" },
     lineSpacing: { normal: "Normal", relaxed: "Relaxed", extra: "Extra" },
@@ -19,13 +17,11 @@
     theme: { default: "Default", dark: "Dark", contrast: "High contrast" }
   };
 
-  /** What the toast says after a change, such as "Theme: Dark". */
+  // What the toast says after a change, such as "Theme: Dark".
   const DISPLAY_NAMES = { textSize: "Text size", lineSpacing: "Line spacing", letterSpacing: "Letter spacing", theme: "Theme" };
 
-  /**
-   * A row of pill-shaped choices built from radio buttons, so it works with
-   * the keyboard (arrow keys move between choices) and screen readers.
-   */
+  // A row of pill-shaped choices built from radio buttons, so it works with
+  // the keyboard (arrow keys move between choices) and screen readers.
   function segmented(name, legend, hint, current) {
     return `
       <fieldset class="field segmented-field">
@@ -41,7 +37,7 @@
       </fieldset>`;
   }
 
-  /** The text size choices with A− and A+ buttons on either side. */
+  // The text size choices with A− and A+ buttons on either side.
   function textSizeControl(current) {
     const sizes = store.DISPLAY_CHOICES.textSize;
     const index = sizes.indexOf(current);

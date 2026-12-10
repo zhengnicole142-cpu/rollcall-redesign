@@ -1,9 +1,7 @@
-/*
- * views/welcome.js
- * The start screen. It is the first thing anyone sees, and the way in for
- * each kind of user: organizers, volunteers, and people who want to apply.
- * The sheet on the right is live: it shows the next real opportunity.
- */
+// views/welcome.js
+// The start screen. It is the first thing anyone sees, and the way in for
+// each kind of user: organizers, volunteers, and people who want to apply.
+// The sheet on the right is live: it shows the next real opportunity.
 "use strict";
 
 (function (App) {
@@ -15,7 +13,7 @@
   const OPEN_CARDS = 3;      // opportunity cards shown below the hero
   let choosingName = false;  // true while the volunteer name picker is showing
 
-  /** The tilted sign-up sheet: the next opportunity, with first names only. */
+  // The tilted sign-up sheet: the next opportunity, with first names only.
   function previewSheet() {
     const opp = store.upcoming()[0];
     if (!opp) {
@@ -50,7 +48,7 @@
       </figure>`;
   }
 
-  /** The three ways in, or the name picker after "I'm a volunteer". */
+  // The three ways in, or the name picker after "I'm a volunteer".
   function choices() {
     if (!choosingName) {
       return `
@@ -87,7 +85,7 @@
       </form>`;
   }
 
-  /** Cards for the next few open opportunities, like listings on a volunteering site. */
+  // Cards for the next few open opportunities, like listings on a volunteering site.
   function openCards() {
     const list = store.upcoming().slice(0, OPEN_CARDS);
     if (list.length === 0) return "";
@@ -161,7 +159,7 @@
         </footer>
       </div>`;
 
-    /* Redraws only the buttons, then puts the cursor on the first control. */
+    // Redraws only the buttons, then puts the cursor on the first control.
     const showChoices = () => {
       const area = root.querySelector("#welcome-choices");
       area.innerHTML = choices();

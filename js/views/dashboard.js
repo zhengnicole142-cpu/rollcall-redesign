@@ -1,9 +1,7 @@
-/*
- * views/dashboard.js
- * The first page each user sees.
- *   Organizer: counts, a list of things that need attention, and what is coming up.
- *   Volunteer: their next shifts, their hours, and opportunities suggested for them.
- */
+// views/dashboard.js
+// The first page each user sees.
+//   Organizer: counts, a list of things that need attention, and what is coming up.
+//   Volunteer: their next shifts, their hours, and opportunities suggested for them.
 "use strict";
 
 (function (App) {
@@ -11,9 +9,9 @@
   const store = App.store;
   const ui = App.ui;
 
-  /* ---------- Organizer ---------- */
+  // ---------- Organizer ----------
 
-  /** Builds the "needs attention" list from the current data. */
+  // Builds the "needs attention" list from the current data.
   function attentionItems() {
     const now = today();
     const items = [];
@@ -110,7 +108,7 @@
     };
   }
 
-  /* ---------- Volunteer ---------- */
+  // ---------- Volunteer ----------
 
   function renderVolunteer(root, person) {
     const now = today();

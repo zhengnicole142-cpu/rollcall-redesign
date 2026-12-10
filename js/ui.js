@@ -1,20 +1,17 @@
-/*
- * ui.js
- * Reusable interface pieces: form fields, dialogs, confirmation prompts,
- * toast messages, badges and file downloads. Pages call these instead of
- * rebuilding the same HTML, which keeps every form looking and behaving alike.
- */
+// ui.js
+// Reusable interface pieces: form fields, dialogs, confirmation prompts,
+// toast messages, badges and file downloads. Pages call these instead of
+// rebuilding the same HTML, which keeps every form looking and behaving alike.
 "use strict";
 
 (function (App) {
   const { esc } = App.utils;
 
-  /* ---------- Motion rules used by dialogs and toasts ----------
-   * 1. Respect the "reduce motion" setting on the computer.
-   * 2. Never animate something the keyboard started. Animation makes a key
-   *    press feel slow, so a dialog opened with Enter appears at once, and
-   *    Escape closes it at once.
-   */
+  // ---------- Motion rules used by dialogs and toasts ----------
+  // 1. Respect the "reduce motion" setting on the computer.
+  // 2. Never animate something the keyboard started. Animation makes a key
+  //    press feel slow, so a dialog opened with Enter appears at once, and
+  //    Escape closes it at once.
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let usingKeyboard = false;
 
@@ -23,23 +20,21 @@
   }, true);
   document.addEventListener("pointerdown", () => { usingKeyboard = false; }, true);
 
-  /** True when an animation should play for the action the user just took. */
+  // True when an animation should play for the action the user just took.
   function shouldAnimate() {
     return !reducedMotion.matches && !usingKeyboard;
   }
 
-  /* ---------- Form fields (each returns an HTML string) ---------- */
+  // ---------- Form fields (each returns an HTML string) ----------
 
-  /*
-   * Every control's id is "<prefix>-<name>". Dialog and page forms use the
-   * default prefix "f"; filter bars pass prefix "filter", so a dialog opened
-   * over a filter bar never repeats one of its ids.
-   */
+  // Every control's id is "<prefix>-<name>". Dialog and page forms use the
+  // default prefix "f"; filter bars pass prefix "filter", so a dialog opened
+  // over a filter bar never repeats one of its ids.
   function labelText(label, required) {
     return `${esc(label)}${required ? "" : ' <span class="optional">(optional)</span>'}`;
   }
 
-  /** A labelled text, email, date, time or number input with space for an error message. */
+  // A labelled text, email, date, time or number input with space for an error message.
   function field({ label, name, type = "text", value = "", required = true, hint = "", attrs = "", prefix = "f" }) {
     const id = `${prefix}-${name}`;
     return `
@@ -64,7 +59,7 @@
       </div>`;
   }
 
-  /** A dropdown. `options` is a list of strings or { value, label } objects. */
+  // A dropdown. `options` is a list of strings or { value, label } objects.
   function select({ label, name, options, value = "", required = true, placeholder = "", prefix = "f" }) {
     const id = `${prefix}-${name}`;
     const items = options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
@@ -79,7 +74,7 @@
       </div>`;
   }
 
-  /** A group of checkboxes that share one name (skills, available days). */
+  // A group of checkboxes that share one name (skills, available days).
   function checkGroup({ legend, name, options, selected = [], required = false, hint = "", prefix = "f" }) {
     const id = `${prefix}-${name}`;
     const items = options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
@@ -98,9 +93,9 @@
       </fieldset>`;
   }
 
-  /* ---------- Reading forms and showing errors ---------- */
+  // ---------- Reading forms and showing errors ----------
 
-  /** Collects a form's values into an object. Checkbox groups become arrays. */
+  // Collects a form's values into an object. Checkbox groups become arrays.
   function readForm(form) {
     const data = {};
     for (const control of form.elements) {
@@ -117,10 +112,8 @@
     return data;
   }
 
-  /**
-   * Shows validation messages beside their fields, marks those fields as
-   * invalid for screen readers, and moves the cursor to the first problem.
-   */
+  // Shows validation messages beside their fields, marks those fields as
+  // invalid for screen readers, and moves the cursor to the first problem.
   function showErrors(form, errors, moveFocus = true) {
     form.querySelectorAll(".error").forEach((slot) => { slot.textContent = ""; });
     form.querySelectorAll("[aria-invalid]").forEach((control) => control.removeAttribute("aria-invalid"));
@@ -145,13 +138,11 @@
     if (firstInvalid && moveFocus) firstInvalid.focus();
   }
 
-  /* ---------- Dialogs ---------- */
+  // ---------- Dialogs ----------
 
-  /**
-   * Opens a pop-up form. `onSubmit(data)` should return an errors object when
-   * the input is invalid; returning nothing closes the dialog.
-   * Leave out submitLabel for a read-only dialog with just a Close button.
-   */
+  // Opens a pop-up form. `onSubmit(data)` should return an errors object when
+  // the input is invalid; returning nothing closes the dialog.
+  // Leave out submitLabel for a read-only dialog with just a Close button.
   function openDialog({ title, body, submitLabel, onSubmit, danger = false, cancelLabel = "Cancel" }) {
     const dialog = document.createElement("dialog");
     dialog.className = "dialog";
@@ -188,11 +179,9 @@
     return dialog;
   }
 
-  /**
-   * Closes a dialog, fading it out first when the mouse closed it. The exit
-   * (150ms) is shorter than the entrance (200ms) so the page comes back quickly.
-   * Escape uses the browser's own instant close, which matches rule 2 above.
-   */
+  // Closes a dialog, fading it out first when the mouse closed it. The exit
+  // (150ms) is shorter than the entrance (200ms) so the page comes back quickly.
+  // Escape uses the browser's own instant close, which matches rule 2 above.
   function closeDialog(dialog, returnValue) {
     if (!shouldAnimate()) {
       dialog.close(returnValue);
@@ -210,7 +199,7 @@
     setTimeout(finish, 250); // safety net if the animation event never fires
   }
 
-  /** Asks the user to confirm an action. Resolves to true or false. */
+  // Asks the user to confirm an action. Resolves to true or false.
   function confirm({ title, message, confirmLabel, danger = false }) {
     return new Promise((resolve) => {
       const dialog = openDialog({
@@ -225,21 +214,20 @@
     });
   }
 
-  /* ---------- Toast messages ----------
-   * Short confirmations at the bottom of the screen ("Changes saved").
-   *
-   *   Stacking:  the newest toast sits in front. Older ones tuck behind it,
-   *              each 14px higher and 5% smaller, so you can see how many there are.
-   *   Hover:     pointing at the stack fans every toast out so all can be read.
-   *   Timers:    toasts disappear after 4 seconds (7 for errors). The countdown
-   *              pauses while the stack is hovered or the window is hidden, so
-   *              nobody misses a message.
-   *   Swipe:     drag a toast down to dismiss it early. A quick flick also counts.
-   *
-   * Movement uses CSS transitions, not keyframe animations, because a
-   * transition can change direction halfway. If three toasts arrive in a
-   * row, each one smoothly re-targets instead of jumping.
-   */
+  // ---------- Toast messages ----------
+  // Short confirmations at the bottom of the screen ("Changes saved").
+  //
+  //   Stacking:  the newest toast sits in front. Older ones tuck behind it,
+  //              each 14px higher and 5% smaller, so you can see how many there are.
+  //   Hover:     pointing at the stack fans every toast out so all can be read.
+  //   Timers:    toasts disappear after 4 seconds (7 for errors). The countdown
+  //              pauses while the stack is hovered or the window is hidden, so
+  //              nobody misses a message.
+  //   Swipe:     drag a toast down to dismiss it early. A quick flick also counts.
+  //
+  // Movement uses CSS transitions, not keyframe animations, because a
+  // transition can change direction halfway. If three toasts arrive in a
+  // row, each one smoothly re-targets instead of jumping.
   const TOAST_LIMIT = 3;        // most toasts kept in the stack
   const TOAST_PEEK = 14;        // px each older toast shows above the one in front
   const TOAST_SHRINK = 0.05;    // how much smaller each older toast gets
@@ -258,7 +246,7 @@
     return pauseReasons.has("hover") || pauseReasons.has("focus");
   }
 
-  /** Places every toast. Called whenever one is added, removed, or the stack is hovered. */
+  // Places every toast. Called whenever one is added, removed, or the stack is hovered.
   function layoutToasts() {
     const region = toastRegion();
     const expanded = isExpanded();
@@ -296,7 +284,7 @@
     item.remaining -= Date.now() - item.startedAt;
   }
 
-  /** Turns one reason for pausing on or off, and pauses or resumes every countdown. */
+  // Turns one reason for pausing on or off, and pauses or resumes every countdown.
   function setPaused(reason, on) {
     const wasPaused = pauseReasons.size > 0;
     if (on) pauseReasons.add(reason);
@@ -321,7 +309,7 @@
     layoutToasts();
   }
 
-  /** Lets the user drag a toast down to dismiss it. */
+  // Lets the user drag a toast down to dismiss it.
   function enableSwipe(item) {
     let startY = 0;
     let startTime = 0;
@@ -360,7 +348,7 @@
     item.el.addEventListener("pointercancel", release);
   }
 
-  /** Shows a short message at the bottom of the screen. Screen readers announce it. */
+  // Shows a short message at the bottom of the screen. Screen readers announce it.
   function toast(message, kind) {
     const region = toastRegion();
     const el = document.createElement("div");
@@ -382,7 +370,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { el.dataset.mounted = "true"; }));
   }
 
-  /* Wire up the pause reasons once the page has loaded. */
+  // Wire up the pause reasons once the page has loaded.
   document.addEventListener("DOMContentLoaded", () => {
     const region = toastRegion();
     region.addEventListener("mouseenter", () => setPaused("hover", true));
@@ -392,7 +380,7 @@
   });
   document.addEventListener("visibilitychange", () => setPaused("hidden", document.hidden));
 
-  /* ---------- Small display pieces ---------- */
+  // ---------- Small display pieces ----------
 
   const STATUS_LABELS = {
     active: "Active", pending: "Application", inactive: "Inactive",
@@ -404,7 +392,7 @@
     return `<span class="badge badge-${status}">${esc(text || STATUS_LABELS[status] || status)}</span>`;
   }
 
-  /** "3 of 6 filled" with a bar. Text carries the meaning; the bar only repeats it. */
+  // "3 of 6 filled" with a bar. Text carries the meaning; the bar only repeats it.
   function meter(filled, capacity) {
     const percent = Math.min(100, Math.round((filled / capacity) * 100));
     return `
@@ -418,9 +406,9 @@
     return `<p class="empty">${esc(message)}</p>`;
   }
 
-  /* ---------- File download ---------- */
+  // ---------- File download ----------
 
-  /** Saves text as a file on the user's computer (used for CSV reports and backups). */
+  // Saves text as a file on the user's computer (used for CSV reports and backups).
   function download(filename, text, mimeType) {
     const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
     const link = document.createElement("a");

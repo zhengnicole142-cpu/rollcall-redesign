@@ -1,9 +1,7 @@
-/*
- * views/reports.js
- * Customizable reports for organizers. The user chooses what to report on,
- * a date range, a category and a sort order; the table and bars update at
- * once. Any report can be downloaded as CSV or printed.
- */
+// views/reports.js
+// Customizable reports for organizers. The user chooses what to report on,
+// a date range, a category and a sort order; the table and bars update at
+// once. Any report can be downloaded as CSV or printed.
 "use strict";
 
 (function (App) {
@@ -11,7 +9,7 @@
   const store = App.store;
   const ui = App.ui;
 
-  /* The four report types and the label of their first column. */
+  // The four report types and the label of their first column.
   const TYPES = {
     volunteer: "Hours by volunteer",
     opportunity: "Participation by opportunity",
@@ -26,11 +24,9 @@
     return { type: "volunteer", from: addDays(today(), -90), to: today(), category: "", sort: "high" };
   }
 
-  /**
-   * Builds a report from the current options.
-   * Returns { columns, rows, totals, summary } where each row is
-   * { label, value, cells } and `value` (hours) drives the bars and sorting.
-   */
+  // Builds a report from the current options.
+  // Returns { columns, rows, totals, summary } where each row is
+  // { label, value, cells } and `value` (hours) drives the bars and sorting.
   function buildReport() {
     // Step 1: the opportunities inside the date range and category.
     const included = store.opportunities().filter((opp) =>
@@ -129,12 +125,10 @@
     return { columns, rows, totalHours, summary, highlights };
   }
 
-  /**
-   * Headline figures shown above every report, whatever its type:
-   *   - shift fulfillment: spots filled divided by spots needed, across the
-   *     opportunities in range (how well sign-up sheets were filled)
-   *   - top volunteers: the three people with the most verified hours
-   */
+  // Headline figures shown above every report, whatever its type:
+  //   - shift fulfillment: spots filled divided by spots needed, across the
+  //     opportunities in range (how well sign-up sheets were filled)
+  //   - top volunteers: the three people with the most verified hours
   function buildHighlights(included, attendedRecords) {
     const needed = included.reduce((sum, opp) => sum + opp.capacity, 0);
     const filledSpots = included.reduce((sum, opp) => sum + Math.min(store.filled(opp.id), opp.capacity), 0);
@@ -156,7 +150,7 @@
     };
   }
 
-  /** The highlights strip: fulfillment rate and top volunteers. */
+  // The highlights strip: fulfillment rate and top volunteers.
   function highlightsHTML(h) {
     return `
       <dl class="figures report-highlights">
@@ -172,7 +166,7 @@
       </dl>`;
   }
 
-  /** A plain-text copy of the report, laid out in columns so it prints cleanly. */
+  // A plain-text copy of the report, laid out in columns so it prints cleanly.
   function textSummary(report) {
     const h = report.highlights;
     const widths = report.columns.map((column, index) =>
@@ -195,7 +189,7 @@
     ].join("\n");
   }
 
-  /** Draws the report area only, so the option controls keep their focus. */
+  // Draws the report area only, so the option controls keep their focus.
   function renderOutput(root) {
     const output = root.querySelector("#report-output");
     const form = root.querySelector("#report-options");

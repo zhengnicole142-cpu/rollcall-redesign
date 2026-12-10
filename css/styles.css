@@ -1,30 +1,30 @@
 /*
- * styles.css
- * The whole visual design. The palette comes from flat ocean and Earth Day
- * illustrations: deep sea blues, sky, and leaf greens. Each color has one job:
- *
- *   ocean blue  #1550B8  links, primary buttons, the current page marker
- *   deep sea    #0C3F92  page banners, the start screen, headings on light art
- *   sky         #3E9EE6  accents: progress meters, rules, the sign-up sheet margin
- *   leaf        #2AA883  "done" and "go": full sheets, attention tabs, counts
- *   seafoam     #C6F1E1  highlighter: reasons a match fits, open spots
- *   mist        #F4F9FD  the page behind the white cards
- *
- * Red is used only for errors and destructive actions, so it always means "stop".
- * Illustrations live in img/ and are original drawings made for Rollcall.
- *
- * Motion follows four rules:
- *   1. Animate only with a reason: feedback (a button press), or to stop
- *      something popping in from nowhere (dialogs, toasts).
- *   2. Keep it fast: everything finishes in 300ms or less.
- *   3. Don't animate what people see all day: hovers and page changes are instant.
- *   4. Honor the computer's "reduce motion" setting (section 16).
- *
- * Sections: 1 tokens, 2 base, 3 layout, 4 menu, 5 page parts, 6 buttons,
- * 7 forms, 8 tables, 9 sign-up sheet, 10 lists, 11 dialogs and toasts,
- * 12 help page, 13 start screen and public pages, 14 small screens, 15 print,
- * 16 reduced motion, 17 display settings (text size, spacing, themes).
- */
+ styles.css
+ The whole visual design. The palette comes from flat ocean and Earth Day
+ illustrations: deep sea blues, sky, and leaf greens. Each color has one job:
+
+   ocean blue  #1550B8  links, primary buttons, the current page marker
+   deep sea    #0C3F92  page banners, the start screen, headings on light art
+   sky         #3E9EE6  accents: progress meters, rules, the sign-up sheet margin
+   leaf        #2AA883  "done" and "go": full sheets, attention tabs, counts
+   seafoam     #C6F1E1  highlighter: reasons a match fits, open spots
+   mist        #F4F9FD  the page behind the white cards
+
+ Red is used only for errors and destructive actions, so it always means "stop".
+ Illustrations live in img/ and are original drawings made for Rollcall.
+
+ Motion follows four rules:
+   1. Animate only with a reason: feedback (a button press), or to stop
+      something popping in from nowhere (dialogs, toasts).
+   2. Keep it fast: everything finishes in 300ms or less.
+   3. Don't animate what people see all day: hovers and page changes are instant.
+   4. Honor the computer's "reduce motion" setting (section 16).
+
+ Sections: 1 tokens, 2 base, 3 layout, 4 menu, 5 page parts, 6 buttons,
+ 7 forms, 8 tables, 9 sign-up sheet, 10 lists, 11 dialogs and toasts,
+ 12 help page, 13 start screen and public pages, 14 small screens, 15 print,
+ 16 reduced motion, 17 display settings (text size, spacing, themes).
+*/
 
 /* ---------- 1. Design tokens (colors, type, spacing used everywhere) ---------- */
 :root {

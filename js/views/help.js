@@ -1,16 +1,14 @@
-/*
- * views/help.js
- * The help page: an interactive question box, step-by-step instructions for
- * each role, an explanation of how the program addresses the competition
- * topic, and a searchable list of every help topic.
- */
+// views/help.js
+// The help page: an interactive question box, step-by-step instructions for
+// each role, an explanation of how the program addresses the competition
+// topic, and a searchable list of every help topic.
 "use strict";
 
 (function (App) {
   const { esc } = App.utils;
   const store = App.store;
 
-  /* The conversation so far, newest last. Kept while the program is open. */
+  // The conversation so far, newest last. Kept while the program is open.
   const conversation = [];
 
   const STARTER_QUESTIONS = [
@@ -45,7 +43,7 @@
     renderConversation(root);
   }
 
-  /** Shows only the help topics containing the search words. */
+  // Shows only the help topics containing the search words.
   function filterTopics(root, query) {
     const wanted = query.trim().toLowerCase();
     let shown = 0;

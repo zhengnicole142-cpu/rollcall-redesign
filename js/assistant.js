@@ -1,18 +1,16 @@
-/*
- * assistant.js
- * The interactive Q&A on the Help page. It answers typed questions in two ways:
- *
- *   1. Live data questions ("How many hours has Amara served?", "Who is
- *      available on Saturday?") are answered from the organization's own records.
- *   2. How-to questions ("How do I record attendance?") are matched to the
- *      closest help topic by counting shared keywords.
- *
- * It runs entirely on this computer. Nothing is sent over the internet.
- */
+// assistant.js
+// The interactive Q&A on the Help page. It answers typed questions in two ways:
+//
+//   1. Live data questions ("How many hours has Amara served?", "Who is
+//      available on Saturday?") are answered from the organization's own records.
+//   2. How-to questions ("How do I record attendance?") are matched to the
+//      closest help topic by counting shared keywords.
+//
+// It runs entirely on this computer. Nothing is sent over the internet.
 "use strict";
 
 (function (App) {
-  /* Help topics. `keywords` are the words that point a question at this topic. */
+  // Help topics. `keywords` are the words that point a question at this topic.
   const TOPICS = [
     {
       question: "How do I add a volunteer?",
@@ -100,7 +98,7 @@
     }
   ];
 
-  /* Common words that carry no meaning for matching. */
+  // Common words that carry no meaning for matching.
   const STOP_WORDS = new Set([
     "a", "an", "the", "do", "does", "i", "is", "are", "to", "for", "of", "in", "on", "at", "it", "how",
     "what", "can", "my", "me", "and", "or", "with", "this", "that", "has", "have", "be", "there", "you"
@@ -111,12 +109,12 @@
     friday: "Fri", saturday: "Sat", sunday: "Sun"
   };
 
-  /** Splits text into lowercase words, without punctuation. */
+  // Splits text into lowercase words, without punctuation.
   function words(text) {
     return text.toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean);
   }
 
-  /** Reduces a word to a rough root so "hours", "reporting" and "reports" still match. */
+  // Reduces a word to a rough root so "hours", "reporting" and "reports" still match.
   function stem(word) {
     if (word.length > 5 && word.endsWith("ing")) return word.slice(0, -3);
     if (word.length > 4 && word.endsWith("ed")) return word.slice(0, -2);
@@ -124,9 +122,9 @@
     return word;
   }
 
-  /* ---------- Live data answers ---------- */
+  // ---------- Live data answers ----------
 
-  /** Tries each data question in turn. Returns an answer object, or null if none fits. */
+  // Tries each data question in turn. Returns an answer object, or null if none fits.
   function answerFromData(text) {
     const { fullName, plural, formatHours, formatDate, DAY_NAMES } = App.utils;
     const store = App.store;
@@ -214,9 +212,9 @@
     return null;
   }
 
-  /* ---------- How-to answers ---------- */
+  // ---------- How-to answers ----------
 
-  /** Ranks help topics by how many keywords they share with the question. */
+  // Ranks help topics by how many keywords they share with the question.
   function rankTopics(text) {
     const asked = new Set(words(text).filter((word) => !STOP_WORDS.has(word)).map(stem));
     return TOPICS
@@ -229,10 +227,8 @@
       .sort((a, b) => b.shared - a.shared);
   }
 
-  /**
-   * Answers a question. Returns:
-   *   { answer, link, related }  where `related` lists other questions worth trying.
-   */
+  // Answers a question. Returns:
+  //   { answer, link, related }  where `related` lists other questions worth trying.
   function ask(text) {
     const fromData = answerFromData(text);
     if (fromData) return { ...fromData, related: [] };

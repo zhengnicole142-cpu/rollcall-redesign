@@ -1,9 +1,7 @@
-/*
- * views/volunteers.js
- * Organizer page for managing people: search and filter the list, add or edit
- * a volunteer, approve or decline applications, deactivate or reactivate, and
- * view one volunteer's history.
- */
+// views/volunteers.js
+// Organizer page for managing people: search and filter the list, add or edit
+// a volunteer, approve or decline applications, deactivate or reactivate, and
+// view one volunteer's history.
 "use strict";
 
 (function (App) {
@@ -11,10 +9,10 @@
   const store = App.store;
   const ui = App.ui;
 
-  /* The filter settings are kept here so they survive when the list redraws. */
+  // The filter settings are kept here so they survive when the list redraws.
   const filter = { status: "all", skill: "", day: "", query: "" };
 
-  /** The fields shared by the Add/Edit dialog and the public application form. */
+  // The fields shared by the Add/Edit dialog and the public application form.
   function formFields(person) {
     const current = person || {};
     return `
@@ -48,7 +46,7 @@
     });
   }
 
-  /** Read-only dialog listing every shift a volunteer has signed up for. */
+  // Read-only dialog listing every shift a volunteer has signed up for.
   function openHistory(id) {
     const person = store.volunteer(id);
     const rows = store.signupsOf(id)
@@ -78,7 +76,7 @@
     });
   }
 
-  /** Buttons shown in a row depend on the volunteer's status. */
+  // Buttons shown in a row depend on the volunteer's status.
   function actionButtons(person) {
     const button = (action, label, extra) =>
       `<button type="button" class="btn btn-small ${extra || ""}" data-action="${action}" data-id="${person.id}">${label}</button>`;
@@ -90,7 +88,7 @@
     return button("edit", "Edit") + button("reactivate", "Reactivate") + remove;
   }
 
-  /** Draws only the table, so typing in the search box keeps its focus. */
+  // Draws only the table, so typing in the search box keeps its focus.
   function renderList(root) {
     const query = filter.query.toLowerCase();
     const rows = store.volunteers()
@@ -198,7 +196,7 @@
   App.views.volunteers = {
     title: () => "Volunteers",
 
-    /** Called from the dashboard so "Review applications" opens the right filter. */
+    // Called from the dashboard so "Review applications" opens the right filter.
     showApplications() {
       filter.status = "pending";
       filter.skill = "";
@@ -242,6 +240,6 @@
     }
   };
 
-  /* Shared with the application form page. */
+  // Shared with the application form page.
   App.volunteerFormFields = formFields;
 })(window.App);
