@@ -8,7 +8,11 @@ Rollcall helps a nonprofit recruit volunteers, plan service opportunities, fill 
 
 ## How to run it
 
-1. Unzip the `rollcall` folder anywhere on the computer.
+**Online:** open the live copy at **https://zhengnicole142-cpu.github.io/rollcall-redesign/**
+
+**Offline (for presenting):**
+
+1. Download the source code from [github.com/zhengnicole142-cpu/rollcall-redesign](https://github.com/zhengnicole142-cpu/rollcall-redesign) (green **Code** button, then **Download ZIP**) and unzip it anywhere on the computer.
 2. Double-click `index.html`. It opens in the default browser.
 
 That is all. There is nothing to install, no server and no internet connection needed. Sample data loads the first time so every page has something to show.
@@ -58,12 +62,14 @@ Language: HTML, CSS and JavaScript with no frameworks or libraries. Each file ha
 
 | File | Job |
 |---|---|
+| `README.md` | This guide |
+| `CREDITS.md` | Record of every library, outside material and tool (there are no third-party libraries) |
 | `index.html` | Page skeleton; loads the scripts in order |
 | `css/styles.css` | All visual design |
 | `img/*.svg` | Original illustrations and the logo |
 | `js/utils.js` | Date, time, text and CSV helpers |
 | `js/data.js` | Fixed lists (skills, categories) and sample data |
-| `js/store.js` | Data layer: every read and write, saving, backup and restore |
+| `js/store.js` | Data layer: every read and write, saving, backup and restore, and display settings |
 | `js/validate.js` | Every input rule |
 | `js/matching.js` | Smart matching scores |
 | `js/assistant.js` | Help Q&A engine and help topics |
@@ -82,7 +88,8 @@ state = {
   volunteers:    [ { id, firstName, lastName, email, phone, skills[], availability[], status, joined, notes } ],
   opportunities: [ { id, title, category, description, date, start, end, location, capacity, skill, status } ],
   signups:       [ { id, volunteerId, opportunityId, status, hours } ],
-  nextId, settings
+  nextId,
+  settings:      { orgName, role, volunteerId, textSize, lineSpacing, letterSpacing, theme }
 }
 ```
 
@@ -151,9 +158,12 @@ Toasts use CSS transitions instead of keyframe animations because a transition c
 - There are no passwords. Choosing a role on the start screen stands in for a login because the program is offline and single-computer; a hosted version would add accounts.
 - Data stays in one browser on one computer unless moved with a backup file.
 
-## Sources and tools
+## Sources, libraries and tools
 
-- No third-party libraries, templates, images or fonts; the illustrations are our own SVG drawings. Fonts are the ones already on the computer.
-- The motion rules and the toast design follow principles from Emil Kowalski's articles on interface animation at [emilkowal.ski](https://emilkowal.ski) ("7 Practical Animation Tips", "You Don't Need Animations", "Building a Toast Component"). The code is our own; none of his libraries are used.
-- Sample volunteers and organizations are fictional.
-- Development tools: _list what the team used here. This version was drafted with help from Claude, an AI assistant by Anthropic, then reviewed and edited by the team._
+The full record is in **[CREDITS.md](CREDITS.md)**. In short:
+
+- **Libraries:** none. No frameworks, templates, icon sets or web fonts; only features built into the browser.
+- **Images:** all original SVG drawings. Style references (Idealist.org, flat ocean and Earth Day illustrations, a Pinterest Earth drawing) are listed in CREDITS.md; none of those images are included.
+- **Ideas:** motion rules from Emil Kowalski's articles at [emilkowal.ski](https://emilkowal.ski); accessibility targets from WCAG 2.2.
+- **Data:** sample volunteers and organizations are fictional.
+- **Tools (not part of the program):** Claude, an AI assistant by Anthropic, helped draft code, art and documentation, which the team reviewed and edited. Playwright and Node.js ran automated checks; GitHub hosts the code and the live site.
